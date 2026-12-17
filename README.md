@@ -346,6 +346,7 @@ Follow the tested [cleanup checklist](docs/operations/cleanup-checklist.md) so n
 
 ## How we work
 
+- **Start with your sprint report** in [docs/team](docs/team/README.md): what you own, who you depend on, and the steps for both days.
 - **Every task is an issue** with one owner, acceptance criteria and the evidence to capture. Pick up your own issues first.
 - **Branch per issue** (`feat/12-runs-endpoints`), open a pull request that says `Closes #12`, and ask a reviewer from **another lead area**.
 - **Commit your own work** with your own Git identity. The history is part of the individual assessment.
@@ -381,7 +382,7 @@ The estimate is updated with measured runtime in [docs/operations/cost-estimate.
 
 | Document | Owner |
 |---|---|
-| [Project plan](docs/project-plan.md) | Team |
+| [Project plan](docs/project-plan.md) · [**Team sprint reports**](docs/team/README.md) | Team |
 | [Architecture](docs/architecture/README.md) · [API and data contract](docs/architecture/api-contract.md) | Ahmed |
 | [Design decisions](docs/decisions/README.md) | Ahmed |
 | [Infrastructure: network, EC2, IAM, storage](docs/infrastructure/README.md) | Yasseen · Muhammed |
