@@ -1,0 +1,6 @@
+FROM python:3.12
+WORKDIR /app
+COPY . .
+RUN --mount=type=secret,id=ca,target=/etc/proxy-ca.crt PIP_CERT=/etc/proxy-ca.crt pip install --no-cache-dir -r requirements.txt
+ENV PYTHONPATH=/app/src
+CMD ["uvicorn", "locker.main:app", "--host", "0.0.0.0", "--port", "8000"]

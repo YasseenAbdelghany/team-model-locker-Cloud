@@ -7,6 +7,7 @@ The brief requires an individual contribution log (member, task, date, commit or
 | Yasseen Ahmed ElSayed | Repository setup: structure, README, project plan, templates and the 29-issue backlog | 2026-12-17 | [44b7ac7](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/commit/44b7ac7) · [issues](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues) |
 | Ahmed Khaled Ahmed | B-01 (#3): schema, synthetic seed, `GET /health`, `POST /runs`, `GET /runs/{id}`, tests, contract v1.0 | 2026-12-17 | PR for `feat/3-runs-api` · [evidence](evidence/milestone-b/2026-12-17_runs-vertical-slice_ahmed.txt) |
 | Ahmed Khaled Ahmed | APP-02a (#20): authenticated runs, committed-only rule, metric validation, `GET /runs` paging, indexes, trace query | 2026-12-17 | PR for `feat/20-runs-validation` · `db/queries/trace.sql` |
+| Ahmed Khaled Ahmed | CORE-01 (#9): as-deployed diagram, workflow traces, ADR-001…003 with a measured image-build comparison, report §1, §2, §4 drafts | 2026-12-17 | PR for `docs/9-architecture-decisions` · [measurement](decisions/measurements/2026-12-17_adr-003-image-build_ahmed.txt) |
 
 ## Summary by member
 
