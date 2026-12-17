@@ -258,3 +258,4 @@ Thumbs.db
 
 # Local embedded PostgreSQL used by the tests
 /.pgdata/
+/.e2e/
