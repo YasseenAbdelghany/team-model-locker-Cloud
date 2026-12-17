@@ -49,6 +49,7 @@ def _metric(metric: str) -> str:
 async def whoami(ctx: Context) -> dict[str, Any]:
     """Show the username and role (member or lead) this token acts as. Only a lead can promote a release."""
     token, me = await caller(ctx)
+    api.Outcome("whoami", me["username"]).write()
     return me
 
 
