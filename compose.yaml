@@ -4,7 +4,7 @@ name: team-model-locker
 
 services:
   db:
-    image: postgres:16-bookworm
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -13,7 +13,7 @@ services:
     volumes:
       # PG_DATA_DIR is a volume name locally (pgdata) and the EBS path on EC2
       # (/data/postgres, a subdirectory because the mount root has lost+found).
-      - ${PG_DATA_DIR}:/var/lib/postgresql/data
+      - ${PG_DATA_DIR:-pgdata}:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
