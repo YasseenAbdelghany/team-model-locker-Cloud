@@ -11,8 +11,8 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from . import config, db
-from .routers import runs
+from . import auth, config, db
+from .routers import artifacts, leaderboard, runs
 
 logging.basicConfig(level=config.LOG_LEVEL, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -20,12 +20,16 @@ logging.basicConfig(level=config.LOG_LEVEL, format="%(asctime)s %(levelname)s %(
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     db.open_pool()
+    auth.seed_demo_users()
     yield
     db.close_pool()
 
 
 app = FastAPI(title="Team Model Locker", version="1.0.0", lifespan=lifespan)
+app.include_router(auth.router)
 app.include_router(runs.router)
+app.include_router(artifacts.router)
+app.include_router(leaderboard.router)
 
 
 @app.exception_handler(RequestValidationError)

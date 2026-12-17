@@ -183,6 +183,19 @@ Storage calls (presign, head, copy) live in `services/storage.py` (Muhammed, APP
 
 Error body: `{"detail": "human-readable message"}`.
 
+## Authentication (APP-00)
+
+- Header `Authorization: Bearer <token>` on every endpoint except `/health`; missing or unknown token → `401` with `WWW-Authenticate: Bearer`.
+- A token maps to one row in `users` (`member` or `lead`); only `SHA-256(token)` is stored, never the token.
+- At start-up the API upserts `lead-demo` from `SEED_LEAD_TOKEN` and `member-demo` from `SEED_MEMBER_TOKEN`. Changing a value in `.env` and restarting the API rotates that token.
+- `POST /releases` additionally requires the `lead` role (`403` for a member).
+
+## Upload protocol (Workflow 1)
+
+1. `POST /artifact-versions` with `kind`, `name`, `filename`, `size_bytes`, `sha256` → `201` with `upload_url` (presigned PUT, `expires_in` seconds).
+2. Client: `curl -X PUT --upload-file <file> "<upload_url>"`, then read the `x-amz-version-id` response header.
+3. `POST /artifact-versions/{id}/commit` with `{"s3_version_id": "<that header>"}`. The API checks that exact S3 version: it exists, its size matches, and its SHA-256 matches → `200 committed`; otherwise `409` and the version is stored as `failed` with the reason.
+
 ## Seed data for Milestone B
 
 Fixed IDs keep the checkpoint demo repeatable. S3 fields are placeholders, and the demo says so.
@@ -220,3 +233,4 @@ Every setting comes from environment variables. `.env.example` (Arsany, B-04) li
 | 0.1 | 2026-12-17 | Initial draft from the Milestone A proposal | Project setup |
 | 1.1 | 2026-12-17 | APP-02a: `/runs` requires a bearer token and sets `created_by`; `GET /runs` paging; metric rules enforced with 422; 422 bodies no longer echo the rejected input; indexes in `db/init/003_runs_indexes.sql`; trace query in `db/queries/trace.sql` | Ahmed |
 | 1.0 | 2026-12-17 | Frozen for B-01: run responses include each version's `s3_version_id` (traceability); metric name and value rules; `sha256` format check; `created_by` on runs is nullable until APP-00 lands | Ahmed |
+| 1.1 | 2026-12-17 | Authentication section, upload protocol; implemented APP-00, APP-01a/b, APP-02b | Yasseen |

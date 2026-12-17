@@ -255,3 +255,6 @@ credentials
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local embedded PostgreSQL used by the tests
+/.pgdata/

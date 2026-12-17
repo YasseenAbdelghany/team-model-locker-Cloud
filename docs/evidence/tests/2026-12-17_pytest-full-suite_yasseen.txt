@@ -1,0 +1,68 @@
+# Full API test suite, local run · 2026-12-17 20:28 UTC
+# PostgreSQL 16 (embedded, throw-away database built from db/init/*.sql) + moto in-memory S3. No AWS used.
+$ cd app && TEST_ADMIN_URL=postgresql://postgres@127.0.0.1:<port>/postgres pytest -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.7, pytest-8.3.4, pluggy-1.7.0 -- <repo>\.venv\Scripts\python.exe
+rootdir: <repo>\app
+configfile: pytest.ini
+testpaths: tests, tests_unit
+plugins: anyio-4.16.0, platformdirs-4.15.1
+collecting ... collected 55 items
+
+tests/test_artifacts.py::test_upload_twice_gives_two_committed_versions_with_history PASSED [  1%]
+tests/test_artifacts.py::test_commit_is_idempotent PASSED                [  3%]
+tests/test_artifacts.py::test_download_link_is_for_the_exact_old_version PASSED [  5%]
+tests/test_artifacts.py::test_restore_creates_a_new_version_and_keeps_history PASSED [  7%]
+tests/test_artifacts.py::test_checksum_mismatch_marks_failed_and_blocks_runs PASSED [  9%]
+tests/test_artifacts.py::test_missing_s3_object_marks_failed PASSED      [ 10%]
+tests/test_artifacts.py::test_input_validation PASSED                    [ 12%]
+tests/test_artifacts.py::test_requires_a_token_and_a_configured_bucket PASSED [ 14%]
+tests/test_artifacts.py::test_list_artifacts_by_kind PASSED              [ 16%]
+tests/test_auth.py::test_health_needs_no_token PASSED                    [ 18%]
+tests/test_auth.py::test_missing_and_wrong_token_are_401 PASSED          [ 20%]
+tests/test_auth.py::test_me_returns_user_and_role PASSED                 [ 21%]
+tests/test_auth.py::test_seed_creates_then_rotates_a_user_and_stores_only_the_hash PASSED [ 23%]
+tests/test_auth.py::test_empty_seed_token_is_skipped PASSED              [ 25%]
+tests/test_leaderboard.py::test_ranking_only_counts_runs_on_that_dataset_version PASSED [ 27%]
+tests/test_leaderboard.py::test_ascending_order_and_ties PASSED          [ 29%]
+tests/test_leaderboard.py::test_leaderboard_errors PASSED                [ 30%]
+tests/test_leaderboard.py::test_member_cannot_promote_and_nothing_is_stored PASSED [ 32%]
+tests/test_leaderboard.py::test_lead_promotes_the_exact_checkpoint_version PASSED [ 34%]
+tests/test_leaderboard.py::test_promoting_an_unknown_run_is_404 PASSED   [ 36%]
+tests/test_runs.py::test_health PASSED                                   [ 38%]
+tests/test_runs.py::test_create_and_read_back PASSED                     [ 40%]
+tests/test_runs.py::test_unknown_version_is_404_and_not_stored PASSED    [ 41%]
+tests/test_runs.py::test_pending_version_is_409_and_not_stored PASSED    [ 43%]
+tests/test_runs.py::test_wrong_kind_is_409_and_not_stored PASSED         [ 45%]
+tests/test_runs.py::test_bad_input_is_422 PASSED                         [ 47%]
+tests/test_runs.py::test_get_unknown_run_is_404 PASSED                   [ 49%]
+tests/test_runs.py::test_requires_bearer_token PASSED                    [ 50%]
+tests/test_runs.py::test_created_by_is_the_caller PASSED                 [ 52%]
+tests/test_runs.py::test_uncommitted_versions_are_409[dataset-pending] PASSED [ 54%]
+tests/test_runs.py::test_uncommitted_versions_are_409[dataset-failed] PASSED [ 56%]
+tests/test_runs.py::test_uncommitted_versions_are_409[checkpoint-pending] PASSED [ 58%]
+tests/test_runs.py::test_uncommitted_versions_are_409[checkpoint-failed] PASSED [ 60%]
+tests/test_runs.py::test_dataset_as_checkpoint_is_409 PASSED             [ 61%]
+tests/test_runs.py::test_invalid_metrics_are_422[metrics0] PASSED        [ 63%]
+tests/test_runs.py::test_invalid_metrics_are_422[metrics1] PASSED        [ 65%]
+tests/test_runs.py::test_invalid_metrics_are_422[metrics2] PASSED        [ 67%]
+tests/test_runs.py::test_invalid_metrics_are_422[metrics3] PASSED        [ 69%]
+tests/test_runs.py::test_invalid_metrics_are_422[metrics4] PASSED        [ 70%]
+tests/test_runs.py::test_non_finite_metrics_are_422[NaN] PASSED          [ 72%]
+tests/test_runs.py::test_non_finite_metrics_are_422[Infinity] PASSED     [ 74%]
+tests/test_runs.py::test_non_finite_metrics_are_422[-Infinity] PASSED    [ 76%]
+tests/test_runs.py::test_list_filters_by_dataset_version PASSED          [ 78%]
+tests/test_runs.py::test_list_paging_bounds PASSED                       [ 80%]
+tests/test_runs.py::test_indexes_exist PASSED                            [ 81%]
+tests/test_runs.py::test_trace_query_returns_exact_s3_versions PASSED    [ 83%]
+tests_unit/test_storage.py::test_key_layout_keeps_one_key_per_artifact_file PASSED [ 85%]
+tests_unit/test_storage.py::test_same_key_twice_keeps_both_versions PASSED [ 87%]
+tests_unit/test_storage.py::test_verify_accepts_the_declared_file PASSED [ 89%]
+tests_unit/test_storage.py::test_verify_checks_the_exact_version_not_the_latest PASSED [ 90%]
+tests_unit/test_storage.py::test_verify_rejects_wrong_size_checksum_and_missing_version PASSED [ 92%]
+tests_unit/test_storage.py::test_download_url_targets_the_exact_version PASSED [ 94%]
+tests_unit/test_storage.py::test_upload_url_is_a_signed_put_for_the_key PASSED [ 96%]
+tests_unit/test_storage.py::test_restore_copies_old_version_on_top_and_keeps_history PASSED [ 98%]
+tests_unit/test_storage.py::test_missing_bucket_configuration_is_reported PASSED [100%]
+
+============================= 55 passed in 23.40s =============================

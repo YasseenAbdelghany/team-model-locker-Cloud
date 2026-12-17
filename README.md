@@ -341,7 +341,7 @@ curl -s -X POST http://localhost:8000/runs \
 curl -s http://localhost:8000/runs/<run_id>
 ```
 
-Once the runs validation work (#20) is merged, `/runs` needs a bearer token and returns 401 without one. Until the user seeding of APP-00 (#15) exists, create a demo user by hand and send `-H "Authorization: Bearer <token>"`.
+Every endpoint except `/health` needs a bearer token. At start-up the API creates two demo users from `.env`: `lead-demo` with `SEED_LEAD_TOKEN` and `member-demo` with `SEED_MEMBER_TOKEN` (stored as SHA-256 hashes only). Add `-H "Authorization: Bearer <SEED_MEMBER_TOKEN value>"` to the requests above; `GET /me` shows who a token belongs to.
 
 ### AWS deployment · completed in CORE-02, CORE-03 and CORE-04
 
