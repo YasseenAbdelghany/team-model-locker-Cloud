@@ -1,0 +1,56 @@
+api-1  | INFO:     172.18.0.1:37282 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.18.0.1:39008 - "GET /health HTTP/1.1" 503 Service Unavailable
+db-1   | 
+db-1   | PostgreSQL Database directory appears to contain a database; Skipping initialization
+db-1   | 
+db-1   | 2026-12-17 15:37:35.726 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1   | 2026-12-17 15:37:35.726 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1   | 2026-12-17 15:37:35.726 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1   | 2026-12-17 15:37:35.762 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1   | 2026-12-17 15:37:35.786 UTC [30] LOG:  database system was shut down at 2026-12-17 15:37:34 UTC
+db-1   | 2026-12-17 15:37:35.798 UTC [1] LOG:  database system is ready to accept connections
+db-1   | 2026-12-17 15:37:47.893 UTC [1] LOG:  received fast shutdown request
+db-1   | 2026-12-17 15:37:47.899 UTC [1] LOG:  aborting any active transactions
+api-1  | 2026-12-17 15:39:15,598 WARNING psycopg.pool error connecting in 'pool-1': [Errno -2] Name or service not known
+api-1  | 2026-12-17 15:39:20,714 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | INFO:     172.18.0.1:60536 - "GET /health HTTP/1.1" 503 Service Unavailable
+db-1   | 2026-12-17 15:37:47.899 UTC [41] FATAL:  terminating connection due to administrator command
+db-1   | 2026-12-17 15:37:47.901 UTC [1] LOG:  background worker "logical replication launcher" (PID 33) exited with exit code 1
+db-1   | 2026-12-17 15:37:47.901 UTC [28] LOG:  shutting down
+db-1   | 2026-12-17 15:37:47.908 UTC [28] LOG:  checkpoint starting: shutdown immediate
+db-1   | 2026-12-17 15:37:47.970 UTC [28] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.017 s, sync=0.010 s, total=0.069 s; sync files=2, longest=0.005 s, average=0.005 s; distance=0 kB, estimate=0 kB; lsn=0/19B3948, redo lsn=0/19B3948
+db-1   | 2026-12-17 15:37:47.972 UTC [1] LOG:  database system is shut down
+db-1   | 
+db-1   | PostgreSQL Database directory appears to contain a database; Skipping initialization
+api-1  | INFO:     172.18.0.1:40056 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.18.0.1:34646 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.18.0.1:38564 - "GET /health HTTP/1.1" 503 Service Unavailable
+db-1   | 
+api-1  | 2026-12-17 15:40:19,661 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | INFO:     172.18.0.1:52518 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | 2026-12-17 15:40:30,044 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | INFO:     172.18.0.1:37034 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.18.0.1:36524 - "GET /health HTTP/1.1" 503 Service Unavailable
+db-1   | 2026-12-17 15:40:59.146 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1   | 2026-12-17 15:40:59.146 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1   | 2026-12-17 15:40:59.146 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1   | 2026-12-17 15:40:59.160 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1   | 2026-12-17 15:40:59.176 UTC [30] LOG:  database system was shut down at 2026-12-17 15:37:47 UTC
+api-1  | INFO:     172.18.0.1:40614 - "GET /health HTTP/1.1" 503 Service Unavailable
+db-1   | 2026-12-17 15:40:59.188 UTC [1] LOG:  database system is ready to accept connections
+api-1  | INFO:     172.18.0.1:56954 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.18.0.1:41346 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.18.0.1:54928 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.18.0.1:44262 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.18.0.1:45268 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.18.0.1:34194 - "GET /health HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     127.0.0.1:49636 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.1:32982 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:37260 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:59866 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:52980 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:36204 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:46976 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:56582 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:45184 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:60532 - "GET /health HTTP/1.1" 200 OK
