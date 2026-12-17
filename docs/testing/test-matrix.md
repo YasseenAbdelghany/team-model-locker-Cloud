@@ -14,7 +14,7 @@ Status key: ⬜ not run · 🟡 partial · ✅ pass · ❌ fail · 🔒 blocked 
 |---|---|---|---|---|
 | T1 | Reachability: a user completes a meaningful workflow through the EC2 endpoint | ✅ | 2026-12-17 | [T1/](../evidence/T1/) |
 | T2 | Container cooperation: services communicate; status, logs and health check | ✅ | 2026-12-17 | [T2/](../evidence/T2/) |
-| T3 | Persistence: a saved record survives container recreation | ✅ | 2026-12-17 | [T3/](../evidence/T3/) |
+| T3 | Persistence: a saved record survives container recreation and an EC2 stop/start | ✅ | 2026-12-18 | [T3/](../evidence/T3/) |
 | T4 | Storage protection: S3 version history and controlled access | ✅ | 2026-12-17 | [T4/](../evidence/T4/) |
 | T5 | Recovery: EBS snapshot restored to a new volume and verified | ✅ | 2026-12-17 | [T5/](../evidence/T5/) |
 | T6 | Security: one allowed and two blocked network paths, IAM allowed and denied | ✅ | 2026-12-17 | [T6/](../evidence/T6/) |
@@ -53,13 +53,13 @@ Supporting checks: 55 automated API tests pass against PostgreSQL 16 and moto S3
 
 | Field | Value |
 |---|---|
-| Goal | Saved records survive container recreation because PostgreSQL files live on the EBS volume (`/data/postgres`) |
-| Inputs and steps | `select count(*) from runs;` → `docker compose up -d --force-recreate` → same query |
-| Expected output | Same count before and after |
-| Actual result | 3 runs before, 3 runs after all three containers were recreated |
-| Result | ✅ (EC2 stop/start check recorded in `docs/infrastructure/ec2.md`) |
-| Date | 2026-12-17 |
-| Evidence | [recreate-keeps-data](../evidence/T3/2026-12-17_recreate-keeps-data_yasseen.png) |
+| Goal | Saved records survive container recreation and an EC2 stop/start because PostgreSQL files live on the EBS volume (`/data/postgres`), and the stack returns on its own |
+| Inputs and steps | (a) `select count(*) from runs;` → `docker compose up -d --force-recreate` → same query. (b) Console: Instance state → Stop, then Start; open `https://<new-ip>.sslip.io/health` and `/docs` without touching the server |
+| Expected output | Same count before and after; after the restart the app answers on the new IP with no manual step |
+| Actual result | (a) 3 runs before, 3 after all three containers were recreated. (b) Public IP changed from `54.161.56.181` to `100.30.214.72`; `model-locker.service` pointed Caddy at `100-30-214-72.sslip.io`, `/health` returned `{"status":"ok"}` (the health check queries the database on the EBS volume) and the API docs loaded over HTTPS |
+| Result | ✅ |
+| Date | 2026-12-17 (a), 2026-12-18 (b) |
+| Evidence | [recreate-keeps-data](../evidence/T3/2026-12-17_recreate-keeps-data_yasseen.png) · [stop with old IP](../evidence/T3/2026-12-18_stop-instance-old-ip_yasseen.png) · [started with new IP](../evidence/T3/2026-12-18_started-new-ip_yasseen.png) · [health on new IP](../evidence/T3/2026-12-18_health-after-restart-new-ip_yasseen.png) · [API docs on new IP](../evidence/T3/2026-12-18_api-docs-after-restart_yasseen.png) |
 
 ### T4 · Storage protection
 

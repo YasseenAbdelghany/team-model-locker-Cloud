@@ -57,6 +57,8 @@ The Learner Lab stops the instance when a session ends and starts it again with 
 
 Deployed on 2026-12-17 ([screenshot](../evidence/T2/2026-12-17_deploy-on-ec2_yasseen.png)): all three containers healthy, `https://54-161-56-181.sslip.io` served with a Let's Encrypt certificate, unit `enabled`.
 
+**Stop/start test, 2026-12-18:** the instance was stopped from the console and started again. It came back as `100.30.214.72`, and with no command run on the server the app answered at `https://100-30-214-72.sslip.io/health` and `/docs` ([evidence](../evidence/T3/)). This proves the unit, the IP refresh, the EBS mount from `/etc/fstab` and the health-gated start order together.
+
 ## Access
 
 | From | Command |
@@ -72,3 +74,4 @@ The public IPv4 address changes every time the lab starts the instance. Record i
 | Date | Session | Public IP | Recorded by |
 |---|---|---|---|
 | 2026-12-17 | 1 · launch | `54.161.56.181` | Yasseen |
+| 2026-12-18 | 2 · after stop/start | `100.30.214.72` | Yasseen |
