@@ -6,7 +6,7 @@ Learner Lab sessions end and accounts can reset. Every console action we take mu
 |---|---|---|---|
 | `network/` | VPC, subnets, route tables, Internet Gateway, S3 gateway endpoint, security group (AWS CLI) | Yasseen | B-02, CORE-02 |
 | `ec2/` | `user-data.sh` bootstrap (Docker, Compose plugin, Git), `model-locker.service` systemd unit, instance launch command | Yasseen, Arsany | B-02, CORE-02, CORE-04 |
-| `storage/` | `s3-setup.sh` (versioning, Block Public Access, SSE-S3, lifecycle), `ebs-mount.sh` (format, mount at `/data`, fstab) | Muhammed | B-03, CORE-03 |
+| `storage/` | `s3-setup.sh` (versioning, Block Public Access, SSE-S3, lifecycle), `ebs-create-attach.sh`, `ebs-mount.sh` (format, mount at `/data`, fstab), `snapshot-restore-test.sh` (T5), `t3-persistence-check.sh` (T3 record check across recreate and stop/start) | Muhammed | B-03, CORE-03 |
 
 ## Rules
 

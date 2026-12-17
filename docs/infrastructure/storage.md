@@ -49,6 +49,10 @@ Created with [ebs-create-attach.sh](../../infra/storage/ebs-create-attach.sh) an
 | Docker named volume | `/var/lib/docker/volumes/…` on the root volume | Survives recreation; gone if the instance or root volume is lost | Caddy certificates; PostgreSQL in local development (`pgdata`) |
 | Bind mount on EBS | A separate EBS volume mounted at `/data` | Survives recreation, reboots and instance replacement; can be snapshotted and attached elsewhere | PostgreSQL files on EC2 |
 
+## Persistence check (T3)
+
+[t3-persistence-check.sh](../../infra/storage/t3-persistence-check.sh) checks at record level the two events that must not lose data (the stop/start run in the test matrix checks `/health`, which proves the database answers but not that a given record is still there). `before` notes the newest run, recreates every container with `docker compose up -d --force-recreate` and reads the run again. After the instance is stopped and started (the systemd unit starts the stack once `/data` is mounted), `after` reads the same run again. Both phases append to `docs/evidence/T3/<date>_stop-start_ahmed.txt` with the boot time, the `/data` mount source and the run count, so the file shows a different boot time and the same record.
+
 ## Backup and restore
 
 [snapshot-restore-test.sh](../../infra/storage/snapshot-restore-test.sh) stops the database for a consistent snapshot (seconds), restarts it, waits for the snapshot, creates a **new** volume from it, mounts it read-only with `-o ro,nouuid` (a clone of a mounted XFS filesystem has the same UUID), verifies the marker file and the latest run with a throw-away PostgreSQL, then deletes the test volume and keeps the snapshot.

@@ -14,6 +14,7 @@ The brief requires an individual contribution log (member, task, date, commit or
 | Yasseen Ahmed ElSayed | CORE-04, CORE-03, CORE-05 scripts (#12 #11 #13): multi-stage non-root image, Caddy, internal network, deploy, S3/EBS/snapshot and ops scripts | 2026-12-17 | [PR #37](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/pull/37) |
 | Yasseen Ahmed ElSayed | AWS deployment and T1–T8 evidence; IAM matrix, storage design, runbook, cost, cleanup, risks, README, report §3, §5, §6 | 2026-12-17 | [PR #40](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/pull/40) · [PR #41](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/pull/41) · [test matrix](testing/test-matrix.md) |
 | Ahmed Khaled Ahmed | CORE-01 (#9) follow-up: ADR-003 re-measured on the team's real Dockerfiles, ADR-002 linked to the T6 probe, contract change log ordered (v1.2), T1 trace procedure | 2026-12-17 | PR for `docs/9-evidence-and-adr-update` · [measurement](decisions/measurements/2026-12-17_adr-003-team-dockerfiles_ahmed.txt) |
+| Ahmed Khaled Ahmed | CORE-03 (#11): `t3-persistence-check.sh`, a record-level T3 check across container recreation and EC2 stop/start; storage.md and infra README | 2026-12-18 | PR #44 · [t3-persistence-check.sh](../infra/storage/t3-persistence-check.sh) |
 
 ## Summary by member
 
