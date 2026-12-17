@@ -1,0 +1,44 @@
+# B-01 x B-04 integration check, 2026-12-17. Scratch Dockerfile + compose.yaml written from docs/team/04-arsany.md (Block A), NOT committed.
+# Image python:3.12-slim, PYTHONPATH=/app/src, CMD uvicorn locker.main:app --host 0.0.0.0 --port 8000; db = postgres:16-alpine service 'db', ./db/init mounted at /docker-entrypoint-initdb.d
+
+$ docker compose ps
+SERVICE   IMAGE                STATUS                    PORTS
+api       integ1-api           Up 31 seconds (healthy)   127.0.0.1:8000->8000/tcp
+db        postgres:16-alpine   Up 36 seconds (healthy)   5432/tcp
+
+$ docker compose port db 5432   # empty = not published
+:0
+
+$ docker compose logs db | grep docker-entrypoint-initdb.d
+running /docker-entrypoint-initdb.d/001_schema.sql
+running /docker-entrypoint-initdb.d/002_seed.sql
+
+$ curl -s localhost:8000/health
+{"status":"ok"} HTTP 200
+
+$ curl -s -X POST localhost:8000/runs ... (seeded dataset 1111..., checkpoint 2222...)
+{"id":"ea510d79-53f2-4423-9035-4b556952bc67","name":"baseline","dataset_version":{"id":"11111111-1111-1111-1111-111111111111","artifact":"sentiment-reviews","version":1,"s3_version_id":"SIMULATED-dataset-v1"},"checkpoint_version":{"id":"22222222-2222-2222-2222-222222222222","artifact":"distilbert-sentiment","version":1,"s3_version_id":"SIMULATED-checkpoint-v1"},"metrics":{"f1":0.91,"accuracy":0.93},"created_by":null,"created_at":"2026-12-17T14:23:53.629613Z"}
+HTTP 201
+
+$ curl -s localhost:8000/runs/ea510d79-53f2-4423-9035-4b556952bc67
+{"id":"ea510d79-53f2-4423-9035-4b556952bc67","name":"baseline","dataset_version":{"id":"11111111-1111-1111-1111-111111111111","artifact":"sentiment-reviews","version":1,"s3_version_id":"SIMULATED-dataset-v1"},"checkpoint_version":{"id":"22222222-2222-2222-2222-222222222222","artifact":"distilbert-sentiment","version":1,"s3_version_id":"SIMULATED-checkpoint-v1"},"metrics":{"f1":0.91,"accuracy":0.93},"created_by":null,"created_at":"2026-12-17T14:23:53.629613Z"}
+HTTP 200
+
+$ docker compose exec db psql -U locker -d locker -c "SELECT ..."
+   name   | metric_name | value 
+----------+-------------+-------
+ baseline | accuracy    |  0.93
+ baseline | f1          |  0.91
+(2 rows)
+
+
+$ docker compose up -d --force-recreate   # T3-style: same row after recreation
+api Up 12 seconds (healthy)
+db Up 17 seconds (healthy)
+{"id":"ea510d79-53f2-4423-9035-4b556952bc67","name":"baseline","dataset_version":{"id":"11111111-1111-1111-1111-111111111111","artifact":"sentiment-reviews","version":1,"s3_version_id":"SIMULATED-dataset-v1"},"checkpoint_version":{"id":"22222222-2222-2222-2222-222222222222","artifact":"distilbert-sentiment","version":1,"s3_version_id":"SIMULATED-checkpoint-v1"},"metrics":{"f1":0.91,"accuracy":0.93},"created_by":null,"created_at":"2026-12-17T14:23:53.629613Z"}
+HTTP 200
+
+$ docker compose stop db; sleep 3; curl -s localhost:8000/health
+{"status":"unavailable","detail":"database unreachable"} HTTP 503
+$ docker compose start db; sleep 6; curl -s localhost:8000/health
+{"status":"ok"} HTTP 200
