@@ -1,0 +1,30 @@
+# ADR-003 re-measurement with the team's real Dockerfiles, 2026-12-17 (Ahmed)
+# Images: app/Dockerfile.single-stage (python:3.12-slim-bookworm, root) vs app/Dockerfile (CORE-04 multi-stage, python:3.12.15-slim-bookworm, uid 10001), app code = main @ 89e2198
+# Machine: 4 vCPU x86_64 Linux, Docker 29.9.3, base images pre-pulled, 'docker builder prune -af' before every cold build
+# Only change to the Dockerfiles: the pip RUN line mounts this build machine's TLS-proxy CA as a BuildKit secret (no extra layer):
+14c14
+< RUN pip install --no-cache-dir -r requirements.txt
+---
+> RUN --mount=type=secret,id=ca,target=/etc/proxy-ca.crt PIP_CERT=/etc/proxy-ca.crt pip install --no-cache-dir -r requirements.txt
+20c20
+< RUN pip install -r requirements.txt \
+---
+> RUN --mount=type=secret,id=ca,target=/etc/proxy-ca.crt PIP_CERT=/etc/proxy-ca.crt pip install -r requirements.txt \
+# Size = docker image inspect .Size; code-only rebuild = append one comment line to src/locker/__init__.py, cached build
+
+single cold run 1: 17.931136789 s
+single cold run 2: 16.871960090 s
+single cold run 3: 16.176523812 s
+single size: 316294409 bytes
+single runs as: uid=0(root) gid=0(root) groups=0(root)
+single code-only rebuild run 1: .333454510 s
+single code-only rebuild run 2: .318829671 s
+single code-only rebuild run 3: .357901044 s
+multi cold run 1: 18.598612975 s
+multi cold run 2: 17.776762808 s
+multi cold run 3: 19.063911371 s
+multi size: 300152425 bytes
+multi runs as: uid=10001(app) gid=10001(app) groups=10001(app)
+multi code-only rebuild run 1: .326528044 s
+multi code-only rebuild run 2: .345807220 s
+multi code-only rebuild run 3: .363189846 s
