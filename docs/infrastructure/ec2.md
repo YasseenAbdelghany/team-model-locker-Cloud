@@ -49,9 +49,13 @@ Host check on 2026-12-17 with [host-check.sh](../../infra/ec2/host-check.sh) ([s
 | Identity from the instance | `assumed-role/LabRole/i-0823d6268542e125a`; `aws configure list` shows the `iam-role` source; no credentials file in `~/.aws` |
 | Listening sockets | Only `sshd` on 22 (and containerd on 127.0.0.1); nothing on 80, 443, 5432 or 8000 yet |
 
-## Start at boot (CORE-02)
+## Deployment and start at boot (CORE-02, CORE-04)
 
-The Learner Lab stops the instance when a session ends and starts it again with the next session. [model-locker.service](../../infra/ec2/model-locker.service) runs `docker compose up -d` in `/opt/team-model-locker` after Docker is up and `/data` is mounted. It is enabled once the Compose stack is deployed (CORE-04).
+[deploy.sh](../../infra/ec2/deploy.sh) runs as `ec2-user` in `/opt/team-model-locker`: it pulls `main`, creates `.env` once with random secrets (chmod 600, never committed), refuses to start unless the EBS volume is mounted at `/data`, points `SITE_ADDRESS` at this session's public IP, runs `docker compose up -d --build`, waits for the API to be healthy, and enables [model-locker.service](../../infra/ec2/model-locker.service).
+
+The Learner Lab stops the instance when a session ends and starts it again with the next session, with a **new public IP**. Before every start, the unit runs [refresh-site-address.sh](../../infra/ec2/refresh-site-address.sh), which reads the IP from IMDSv2 and sets `SITE_ADDRESS=<ip-with-dashes>.sslip.io`. That free DNS name always resolves to the IP, so Caddy gets a new public certificate without registering a domain (Route 53 domain registration is blocked in the lab). Then `docker compose up -d` runs once Docker is up and `/data` is mounted.
+
+Deployed on 2026-12-17 ([screenshot](../evidence/T2/2026-12-17_deploy-on-ec2_yasseen.png)): all three containers healthy, `https://54-161-56-181.sslip.io` served with a Let's Encrypt certificate, unit `enabled`.
 
 ## Access
 

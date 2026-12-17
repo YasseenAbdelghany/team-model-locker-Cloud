@@ -2,6 +2,8 @@
 
 Rehearsals on a laptop. The first two runs used the draft stack from PR #35. The graded drill is still to be run on EC2 with Mostafa and Soha.
 
+**Update 2026-12-18:** the drill has since been run on EC2 (PR #40): `/health` 503 through Caddy, recovered with `docker compose start db` in under 40 s; see [test matrix T8](../../testing/test-matrix.md#t8--operational-failure). The local runs below stay as rehearsals.
+
 | Step | Observation |
 |---|---|
 | Failure | `docker compose stop db` |
