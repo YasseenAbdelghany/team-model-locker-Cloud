@@ -17,7 +17,7 @@ Status key: ⬜ not run · 🟡 partial · ✅ pass · ❌ fail · 🔒 blocked 
 | T5 | Recovery: EBS snapshot and verified restore, or approved substitute | Muhammed | ⬜ | | [T5/](../evidence/T5/) |
 | T6 | Security: one allowed and two blocked network paths, IAM allowed and denied | Yasseen, Muhammed | ⬜ | | [T6/](../evidence/T6/) |
 | T7 | Automation: AWS CLI operations and a reusable script | Mostafa | ⬜ | | [T7/](../evidence/T7/) |
-| T8 | Operational failure: diagnose a stopped or unhealthy container and recover | Arsany, Mostafa | ⬜ | | [T8/](../evidence/T8/) |
+| T8 | Operational failure: diagnose a stopped or unhealthy container and recover | Arsany, Mostafa | ⬜ | 2026-12-17 (local rehearsal only) | [T8/](../evidence/T8/) |
 
 ## Detailed records
 
@@ -121,8 +121,8 @@ Date: · Evidence:
 | Recheck | |
 | Recovery time (measured) | |
 | Result | ⬜ |
-| Date | |
-| Evidence | |
+| Date | 2026-12-17 (local rehearsal) |
+| Evidence | [T8/local-drill.md](../evidence/T8/local-drill.md) |
 
 ## Workflow tests (APP-02c)
 
