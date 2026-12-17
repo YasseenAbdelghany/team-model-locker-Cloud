@@ -1,4 +1,5 @@
-# Final stack (CORE-04): proxy -> api -> db.
+# CORE-04 stack: proxy -> api -> db. Verified locally only; the EC2 deployment
+# (EBS data directory, systemd, real HTTPS certificate) is still pending.
 # Only proxy publishes ports. db sits on an internal network with no route out.
 name: team-model-locker
 
