@@ -1,0 +1,61 @@
+# Same fake host, after the deployment above. NOT EC2: the certificate comes from Caddy's local CA.
+$ bash tests/smoke/stack.sh --recreate --drill
+# Team Model Locker stack checks · 2026-12-17 21:52:19 UTC · host b606c1f85eff · site 203-0-113-40.sslip.io
+# commit 89e2198 · Docker 29.10.2 · PG_DATA_DIR=/data/postgres
+
+## T2 · Container cooperation
+NAME                        IMAGE                         COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+team-model-locker-api-1     team-model-locker-api:local   "uvicorn locker.main…"   api       4 minutes ago   Up 3 minutes (healthy)   8000/tcp
+team-model-locker-db-1      postgres:16.16-alpine         "docker-entrypoint.s…"   db        4 minutes ago   Up 2 minutes (healthy)   5432/tcp
+team-model-locker-proxy-1   caddy:2.11.9-alpine           "caddy run --config …"   proxy     3 minutes ago   Up 3 minutes (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+PASS  proxy is healthy (healthy)
+PASS  api is healthy (healthy)
+PASS  db is healthy (healthy)
+PASS  GET /health through the proxy (200)
+INFO  certificate: NOT trusted by this host (expected with a local Caddy CA, a problem on EC2)
+PASS  proxy publishes exactly 80 and 443 (443/tcp 80/tcp)
+PASS  api publishes no port (0)
+PASS  db publishes no port (0)
+PASS  api runs as a non-root user (10001)
+PASS  backend network is internal (true)
+PASS  api reaches db:5432 (connected)
+PASS  db is only on the backend network (tml-backend )
+INFO  packaging tools in the api image: /usr/local/bin/pip (empty = none)
+INFO  database files: bind /data/postgres
+INFO  last api log lines:
+api-1  | INFO:     127.0.0.1:34398 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:57696 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:35708 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:34384 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     172.19.0.1:0 - "GET /health HTTP/1.1" 200 OK
+
+## T3 · Persistence across container recreation
+INFO  before: {"id":"ae6121ac-0382-420e-862d-1249109e9c57","name":"stack-check","dataset_version":{"id":"11111111-1111-1111-1111-111111111111","artifact":"sentiment-reviews","version":1,"s3_version_id":"SIMULATED-dataset-v1"},"checkpoint_version":{"id":"22222222-2222-2222-2222-222222222222","artifact":"distilbert-sentiment","version":1,"s3_version_id":"SIMULATED-checkpoint-v1"},"metrics":{"f1":0.81},"created_by":"member-demo","created_at":"2026-12-17T21:52:21.004026Z"}
+PASS  healthy after docker compose restart api (after 3 s)
+PASS  same run after the restart ({"id":"ae6121ac-0382-420e-862d-1249109e9c57","name":"stack-check","dataset_version":{"id":"11111111-1111-1111-1111-111111111111","artifact":"sentiment-reviews","version":1,"s3_version_id":"SIMULATED-dataset-v1"},"checkpoint_version":{"id":"22222222-2222-2222-2222-222222222222","artifact":"distilbert-sentiment","version":1,"s3_version_id":"SIMULATED-checkpoint-v1"},"metrics":{"f1":0.81},"created_by":"member-demo","created_at":"2026-12-17T21:52:21.004026Z"})
+PASS  healthy after docker compose up -d --force-recreate (after 1 s)
+PASS  db runs in a new container
+PASS  same run after the recreation ({"id":"ae6121ac-0382-420e-862d-1249109e9c57","name":"stack-check","dataset_version":{"id":"11111111-1111-1111-1111-111111111111","artifact":"sentiment-reviews","version":1,"s3_version_id":"SIMULATED-dataset-v1"},"checkpoint_version":{"id":"22222222-2222-2222-2222-222222222222","artifact":"distilbert-sentiment","version":1,"s3_version_id":"SIMULATED-checkpoint-v1"},"metrics":{"f1":0.81},"created_by":"member-demo","created_at":"2026-12-17T21:52:21.004026Z"})
+
+## T8 · Failure drill: the database stops
+PASS  api healthy before the drill (after 0 s)
+INFO  failure: docker compose stop db at 21:52:38
+PASS  detection: /health answers 503 (after 5 s)
+PASS  detection: api container turns unhealthy (after 59 s)
+INFO  diagnosis:
+NAME                        IMAGE                         COMMAND                  SERVICE   CREATED              STATUS                          PORTS
+team-model-locker-api-1     team-model-locker-api:local   "uvicorn locker.main…"   api       About a minute ago   Up About a minute (unhealthy)   8000/tcp
+team-model-locker-db-1      postgres:16.16-alpine         "docker-entrypoint.s…"   db        About a minute ago   Exited (0) About a minute ago   
+team-model-locker-proxy-1   caddy:2.11.9-alpine           "caddy run --config …"   proxy     About a minute ago   Up About a minute (healthy)     0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+api-1  | 2026-12-17 21:53:13,812 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:53:13,913 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:53:32,340 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:53:32,411 WARNING psycopg.pool error connecting in 'pool-1': [Errno -2] Name or service not known
+api-1  | 2026-12-17 21:53:33,583 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+INFO  recovery: docker compose start db at 21:53:44
+PASS  recheck: /health answers 200 (after 17 s)
+PASS  recheck: api container is healthy (after 7 s)
+INFO  measured recovery time: 24 s from 'start db' to a healthy api
+
+RESULT: all checks passed
+exit 0

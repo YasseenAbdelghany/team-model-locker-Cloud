@@ -1,0 +1,55 @@
+# Same fake host. Simulated lab stop/start by stopping and restarting the Docker engine, unmounting and
+# remounting /data, and running the unit's ExecStartPre/ExecStart (and ExecStop where noted) by hand.
+# A marker file in the EBS directory shows which directory the running db uses.
+GET /runs shape: list 1
+reference run: 4a582e19-c25e-40f8-a51e-f8e86c30c373
+reference run: HTTP 200 (present)
+db sees EBS /data/postgres
+
+== scenario 1: unit enabled but never started (as deploy.sh leaves it); /data mounted before Docker
+  started by Docker itself before the unit: team-model-locker-api-1 team-model-locker-db-1 team-model-locker-proxy-1 .
+  unit: ExecStartPre refresh-site-address.sh -> SITE_ADDRESS=203-0-113-20.sslip.io
+  unit: ExecStart docker compose up -d
+  compose up exit 0
+reference run: HTTP 200 (present)
+db sees EBS /data/postgres
+
+== scenario 2: as scenario 1, but Docker starts before /data is mounted
+  started by Docker itself before the unit: team-model-locker-api-1 team-model-locker-db-1 team-model-locker-proxy-1 .
+  root-disk /data/postgres now holds 24 entries, created by Docker and initdb
+  /data mounted after Docker
+  unit: ExecStartPre refresh-site-address.sh -> SITE_ADDRESS=203-0-113-30.sslip.io
+  unit: ExecStart docker compose up -d
+  compose up exit 0
+reference run: HTTP 401 (MISSING)
+db sees no marker: NOT the EBS directory
+  /health: 200   (healthy, but serving an empty database)
+  recovery: docker compose up -d --force-recreate db api
+reference run: HTTP 200 (present)
+db sees EBS /data/postgres
+
+== scenario 3: unit started, so its ExecStop (docker compose down) ran at shutdown; Docker again before /data
+  unit: ExecStop docker compose down
+  started by Docker itself before the unit:  .
+  unit: ExecStartPre refresh-site-address.sh -> SITE_ADDRESS=203-0-113-40.sslip.io
+  unit: ExecStart docker compose up -d
+  compose up exit 0
+reference run: HTTP 200 (present)
+db sees EBS /data/postgres
+
+== stack.sh after the reboots (T2 only)
+PASS  proxy is healthy (healthy)
+PASS  api is healthy (healthy)
+PASS  db is healthy (healthy)
+PASS  GET /health through the proxy (200)
+INFO  certificate: NOT trusted by this host (expected with a local Caddy CA, a problem on EC2)
+PASS  proxy publishes exactly 80 and 443 (443/tcp 80/tcp)
+PASS  api publishes no port (0)
+PASS  db publishes no port (0)
+PASS  api runs as a non-root user (10001)
+PASS  backend network is internal (true)
+PASS  api reaches db:5432 (connected)
+PASS  db is only on the backend network (tml-backend )
+INFO  database files: bind /data/postgres
+RESULT: all checks passed
+volumes: team-model-locker_caddy_config team-model-locker_caddy_data
