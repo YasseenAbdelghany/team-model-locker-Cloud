@@ -8,7 +8,7 @@ Every test was run on the EC2 deployment on 2026-12-17 and recorded with goal, s
 |---|---|---|
 | T1 Reachability | Both workflows through `https://54-161-56-181.sslip.io` | 29/29 end-to-end checks passed; `/health` 200 from the internet with a valid Let's Encrypt certificate |
 | T2 Container cooperation | `proxy → api → db` | All three containers healthy; ports only on the proxy; API log shows the workflow requests |
-| T3 Persistence | Recreate all containers | 3 runs before, 3 after |
+| T3 Persistence | Recreate all containers; stop and start the instance | 3 runs before and after recreation; after stop/start the app answered on the new IP `100.30.214.72` with no manual step |
 | T4 Storage protection | S3 versions and controlled access | Two VersionIds on one key; old version downloaded byte for byte (SHA-256 match); unsigned request 403 |
 | T5 Recovery | Snapshot → new volume → verify | `snap-013ecdd388fe9f7f6` restored; marker file and latest run identical |
 | T6 Security | Network paths and IAM | HTTPS allowed; 5432, 8000 and SSH from an unauthorized source time out; `iam:CreateUser` denied |

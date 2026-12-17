@@ -16,7 +16,7 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=team
 | Done | Resource | When | Command | Tested |
 |:-:|---|---|---|---|
 | ☑ | Restore-test EBS volume | Right after T5 | deleted automatically by `infra/storage/snapshot-restore-test.sh` (`detach-volume`, `wait volume-available`, `delete-volume`) | ✅ 2026-12-17: `vol-0196541440351b93e` deleted ([T5](../evidence/T5/2026-12-17_snapshot-restore-verified_yasseen.png)) |
-| ☐ | Instance | End of every session | `aws ec2 stop-instances --instance-ids $INSTANCE_ID` or Console → Stop | used for the stop/start test (pending) |
+| ☐ | Instance | End of every session | `aws ec2 stop-instances --instance-ids $INSTANCE_ID` or Console → Stop | ✅ used for the stop/start test on 2026-12-18 |
 
 ## Final teardown, in this order
 

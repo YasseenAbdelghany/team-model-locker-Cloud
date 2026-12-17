@@ -6,7 +6,7 @@ Likelihood and impact: L (low), M (medium), H (high). Status as of 2026-12-17.
 
 | ID | Risk or lab restriction | L | I | Mitigation | Status |
 |---|---|:-:|:-:|---|---|
-| R01 | New public IP after every lab restart breaks the URL | H | M | `refresh-site-address.sh` runs before every start and points Caddy at `<ip>.sslip.io`; IP logged in ec2.md | Mitigated (stop/start test pending) |
+| R01 | New public IP after every lab restart breaks the URL | H | M | `refresh-site-address.sh` runs before every start and points Caddy at `<ip>.sslip.io`; IP logged in ec2.md | Mitigated, tested by stop/start on 2026-12-18 |
 | R02 | 4-hour sessions stop the instance mid-work | H | M | Stack returns by itself (systemd + restart policies); press Start Lab to extend; all work in Git | Mitigated |
 | R03 | IAM users, roles and policies cannot be created | H | M | LabInstanceProfile (LabRole) on the instance; IAM matrix and `iam:CreateUser` denial test | Accepted, documented |
 | R04 | Presigned URLs stop working when the signing credentials expire | M | L | 15-minute expiry, generated on demand by the API | Mitigated |
