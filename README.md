@@ -309,13 +309,13 @@ git clone https://github.com/YasseenAbdelghany/team-model-locker-Cloud.git
 cd team-model-locker-Cloud
 cp .env.example .env            # then replace every change-me value
 docker compose up -d --build
-docker compose ps               # api and db should be "healthy"
-docker compose logs --tail 30   # recent output of both services
-curl -s http://localhost:8000/health
+docker compose ps               # proxy, api and db should be "healthy"
+docker compose logs --tail 30   # recent output of all services
+curl -sk https://localhost/health   # -k: local certificate from Caddy's own CA
 docker compose port db 5432     # no host port: prints ":0" (Compose 5.x) or nothing
 ```
 
-Before starting, edit `.env`: replace every `change-me` and keep `DATABASE_URL` consistent with `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`. The API listens on `127.0.0.1:8000` only and the database has no host port.
+Before starting, edit `.env`: replace every `change-me`. `compose.yaml` builds `DATABASE_URL` from the `POSTGRES_*` values. Only the proxy publishes ports (80 and 443, so both must be free); the API and the database have no host port.
 
 Stop and restart (the data stays in the `pgdata` volume):
 
@@ -335,13 +335,15 @@ docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < d
 Record a run against the two seeded synthetic versions and read it back:
 
 ```bash
-curl -s -X POST http://localhost:8000/runs \
+TOKEN=$(sed -n 's/^SEED_MEMBER_TOKEN=//p' .env)
+curl -sk -X POST https://localhost/runs \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"name":"baseline","dataset_version_id":"11111111-1111-1111-1111-111111111111","checkpoint_version_id":"22222222-2222-2222-2222-222222222222","metrics":{"f1":0.91,"accuracy":0.93}}'
-curl -s http://localhost:8000/runs/<run_id>
+curl -sk -H "Authorization: Bearer $TOKEN" https://localhost/runs/<run_id>
 ```
 
-Every endpoint except `/health` needs a bearer token. At start-up the API creates two demo users from `.env`: `lead-demo` with `SEED_LEAD_TOKEN` and `member-demo` with `SEED_MEMBER_TOKEN` (stored as SHA-256 hashes only). Add `-H "Authorization: Bearer <SEED_MEMBER_TOKEN value>"` to the requests above; `GET /me` shows who a token belongs to.
+Every endpoint except `/health` needs a bearer token. At start-up the API creates two demo users from `.env`: `lead-demo` with `SEED_LEAD_TOKEN` and `member-demo` with `SEED_MEMBER_TOKEN` (stored as SHA-256 hashes only). `GET /me` shows who a token belongs to.
 
 ### AWS deployment · completed in CORE-02, CORE-03 and CORE-04
 

@@ -12,12 +12,12 @@ Status key: ⬜ not run · 🟡 partial · ✅ pass · ❌ fail · 🔒 blocked 
 |---|---|---|---|---|---|
 | T1 | Reachability: a user completes a meaningful workflow through the EC2 endpoint | Yasseen, Ahmed, Arsany | ⬜ | | [T1/](../evidence/T1/) |
 | T2 | Container cooperation: two services communicate; status, logs and health check | Arsany | 🟡 | 2026-12-17 | [T2/](../evidence/T2/) |
-| T3 | Persistence: a saved record survives container recreation (and EC2 stop/start) | Muhammed, Arsany | ⬜ | | [T3/](../evidence/T3/) |
+| T3 | Persistence: a saved record survives container recreation (and EC2 stop/start) | Muhammed, Arsany | 🟡 | 2026-12-17 (local recreation only) | [T3/](../evidence/T3/) |
 | T4 | Storage protection: S3 version history and controlled access | Muhammed | ⬜ | | [T4/](../evidence/T4/) |
 | T5 | Recovery: EBS snapshot and verified restore, or approved substitute | Muhammed | ⬜ | | [T5/](../evidence/T5/) |
 | T6 | Security: one allowed and two blocked network paths, IAM allowed and denied | Yasseen, Muhammed | ⬜ | | [T6/](../evidence/T6/) |
 | T7 | Automation: AWS CLI operations and a reusable script | Mostafa | ⬜ | | [T7/](../evidence/T7/) |
-| T8 | Operational failure: diagnose a stopped or unhealthy container and recover | Arsany, Mostafa | ⬜ | | [T8/](../evidence/T8/) |
+| T8 | Operational failure: diagnose a stopped or unhealthy container and recover | Arsany, Mostafa | ⬜ | 2026-12-17 (local rehearsal only) | [T8/](../evidence/T8/) |
 
 ## Detailed records
 
@@ -42,22 +42,22 @@ Copy the block for each run. Keep failed runs too: a failure that was diagnosed 
 | Goal | `api` reaches `db` over the Compose network; `docker compose ps` shows both healthy; logs and the health check are shown |
 | Inputs and steps | `cp .env.example .env`; `docker compose up -d --build`; `docker compose ps`; `curl localhost:8000/health`; `POST` then `GET /runs/<id>`; `docker compose down` then `up -d`; `docker compose stop db`, watch `ps`, then `start db` (local Docker Desktop, with `origin/feat/3-runs-api` merged on a throwaway branch) |
 | Expected output | api and db healthy; health 200; run created and read back; same run after down/up; api unhealthy while db is stopped and healthy again after it returns |
-| Actual result | As expected. api and db healthy; health 200; run created (201) and read (200); same run after `down`/`up`; `/health` 503 and api unhealthy about 62 s after `stop db`; healthy again 85 s after `start db`. Also checked with `feat/20-runs-validation`: 401 without or with a wrong token, 201 with a valid one, `003_runs_indexes.sql` applied to an existing volume without data loss. Local only: not yet run on EC2 |
+| Actual result | As expected. api and db healthy; health 200; run created (201) and read (200); same run after `down`/`up`; `/health` 503 and api unhealthy about 62 s after `stop db`; healthy again 85 s after `start db`. Also checked with `feat/20-runs-validation`: 401 without or with a wrong token, 201 with a valid one, `003_runs_indexes.sql` applied to an existing volume without data loss. Re-run on the merged CORE-04 stack (`main` at `89e2198`): proxy, api and db healthy, only the proxy publishes ports, db has no route out, api runs as uid 10001. Local only: not yet run on EC2 |
 | Result | 🟡 pass locally, EC2 run pending (CORE-04) |
 | Date | 2026-12-17 |
-| Evidence | [milestone-b/compose-integration.md](../evidence/milestone-b/compose-integration.md), [T2/](../evidence/T2/) |
+| Evidence | [milestone-b/compose-integration.md](../evidence/milestone-b/compose-integration.md), [merged stack](../evidence/T2/2026-12-17_merged-stack-checks-local_arsany.txt), [T2/](../evidence/T2/) |
 
 ### T3 · Persistence
 
 | Field | Value |
 |---|---|
 | Goal | A known record is still returned after `docker compose up -d --force-recreate` and after an EC2 stop/start |
-| Inputs and steps | |
-| Expected output | |
-| Actual result | |
-| Result | ⬜ |
-| Date | |
-| Evidence | |
+| Inputs and steps | Local Docker Desktop: `POST /runs`, `docker compose restart api`, `docker compose up -d --force-recreate`, `GET /runs/<id>` after each |
+| Expected output | The same JSON before and after; new container ids |
+| Actual result | Identical JSON after both steps; the db container had a new id. EC2 stop/start and data on EBS: not run |
+| Result | 🟡 recreation passes locally, EC2 run pending |
+| Date | 2026-12-17 |
+| Evidence | [T3/](../evidence/T3/2026-12-17_recreate-persistence-local_arsany.txt) |
 
 ### T4 · Storage protection
 
@@ -120,9 +120,9 @@ Date: · Evidence:
 | Recovery | |
 | Recheck | |
 | Recovery time (measured) | |
-| Result | ⬜ |
+| Result | ⬜ graded drill on EC2 not run |
 | Date | |
-| Evidence | |
+| Evidence | Local rehearsals only: [summary](../evidence/T8/local-drill.md), [raw output](../evidence/T8/2026-12-17_db-stopped-rehearsal-local_arsany.txt) |
 
 ## Workflow tests (APP-02c)
 

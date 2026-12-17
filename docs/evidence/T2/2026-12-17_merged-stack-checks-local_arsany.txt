@@ -1,0 +1,24 @@
+# Local only (Docker Desktop, Engine 29.9.3, Windows 11), main at 89e2198, unmodified compose.yaml. Not EC2.
+$ docker compose up -d --build --wait   # then the checks below
+## Stack as merged, SITE_ADDRESS=localhost
+NAME                 IMAGE                         COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+tml-core04-api-1     team-model-locker-api:local   "uvicorn locker.main…"   api       About a minute ago   Up About a minute (healthy)   8000/tcp
+tml-core04-db-1      postgres:16.16-alpine         "docker-entrypoint.s…"   db        About a minute ago   Up About a minute (healthy)   5432/tcp
+tml-core04-proxy-1   caddy:2.11.9-alpine           "caddy run --config …"   proxy     About a minute ago   Up About a minute (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp
+health https:            {"status":"ok"} 200
+health http:             308 -> https://localhost/health
+localhost:8000:          000 (000 = refused)
+published ports proxy: {"443/tcp":[{"HostIp":"","HostPort":"443"}],"80/tcp":[{"HostIp":"","HostPort":"80"}]}
+published ports api: {}
+published ports db: {}
+api user:                uid=10001(app) gid=10001(app) groups=10001(app)
+write to /app:           touch: cannot touch '/app/x': Permission denied
+write to /app/src:       touch: cannot touch '/app/src/x': Permission denied
+pip in venv:             ModuleNotFoundError: No module named 'pip'
+other pip on PATH:       /usr/local/bin/pip
+backend internal:        true; frontend internal: false
+db outbound:             wget: bad address 'example.com'
+exit 1
+api outbound:            200
+api -> db TCP 5432:      connected
+GET /me without token:   401
