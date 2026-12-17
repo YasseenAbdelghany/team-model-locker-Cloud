@@ -209,7 +209,7 @@ The full endpoint list, data model and configuration variables are in the [API a
 | 2 | **Yasseen Ahmed ElSayed** | [@YasseenAbdelghany](https://github.com/YasseenAbdelghany) | 23101608 | AWS compute and networking | EC2, VPC, subnets, routes, security groups, network boundary tests | R1 · R2 · T6 (network) |
 | 3 | **Muhammed Adel Abdulrahman** | [@MuhammedAdel68](https://github.com/MuhammedAdel68) | 23101899 | Identity and storage | LabRole and IAM matrix, S3 versioning, presigned URLs, EBS, snapshot recovery | R3 · R4 · R5 · T3–T6 |
 | 4 | **Arsany Refaat Fathy** | [@ArsanyRefaat](https://github.com/ArsanyRefaat) | 23101553 | Docker and deployment | Dockerfile, Compose, health checks, Caddy, EC2 deployment | R6 · T1–T3 · T8 |
-| 5 | **Mostafa Mohamed Ahmed** | _to add_ | 23101601 | Automation and cost | AWS CLI scripts, monitoring, cost, cleanup | R7 · R8 · T7 · T8 |
+| 5 | **Mostafa Mohamed Ahmed** | [@mstfaBarakat](https://github.com/mstfaBarakat) | 23101601 | Automation and cost | AWS CLI scripts, monitoring, cost, cleanup | R7 · R8 · T7 · T8 |
 | 6 | **Soha Hossam Eldin** | [@Sohahossam](https://github.com/Sohahossam) | 23101397 | Testing and documentation | Tests T1–T8, README, report, contribution log, final submission | T1–T8 · docs |
 
 Every member leads one area, makes identifiable commits and must be able to answer questions beyond their own area in the final demonstration.

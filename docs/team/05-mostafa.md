@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **GitHub** | *Send your username to Yasseen now so he can invite you and assign your issues.* |
+| **GitHub** | [@mstfaBarakat](https://github.com/mstfaBarakat) (accept the repo invitation first) |
 | **You own** | AWS CLI scripts, monitoring, the failure drill, the cost estimate, the cleanup checklist, and the leaderboard and release API |
 | **Rubric you carry** | AWS CLI, observability, reliability and cost awareness (**2 marks**) + Workflow 2's ranking and promotion |
 | **Brief requirements** | **R7** AWS CLI, **R8** operations and cost · tests **T7, T8** |
@@ -37,7 +37,7 @@ Rehearse your scripts in **your own** Learner Lab today. On Day 2, SSH into the 
 ## Day 1
 
 ### Kickoff
-- [ ] Send your GitHub username to Yasseen, accept the invitation, set `git config user.email` to your GitHub email.
+- [ ] Accept the repository invitation and set `git config user.email` to the email on your GitHub account.
 
 ### Block A: status script + risk register ([#7](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/7))
 

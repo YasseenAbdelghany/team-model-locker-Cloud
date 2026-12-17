@@ -27,7 +27,7 @@ flowchart LR
 
 | When | Ahmed | Yasseen | Muhammed | Arsany | Mostafa | Soha |
 |---|---|---|---|---|---|---|
-| **Day 1 · Kickoff (30 min)** | Confirm the API contract | Confirm deployment account, collect SSH keys | Agree version IDs with Ahmed | Agree layout and env vars with Ahmed | Send GitHub username | Take notes, open the test matrix |
+| **Day 1 · Kickoff (30 min)** | Confirm the API contract | Confirm deployment account, collect SSH keys | Agree version IDs with Ahmed | Agree layout and env vars with Ahmed | Accept the repo invite | Take notes, open the test matrix |
 | **Day 1 · Block A (≈4 h)** | App skeleton, schema, seed, `/health`, `POST/GET /runs` | VPC, subnets, routes, SG, EC2, Docker bootstrap | S3 bucket, LabRole tests, EBS at `/data` | Dockerfile, `compose.yaml`, `.env.example`, baseline measurement | `status.sh`, risk register | Smoke test, README local steps |
 | **Day 1 · Block B (≈4 h)** | Runs validation, start ADRs | systemd unit, DNS name, network docs | `auth.py`, `storage.py` | Multi-stage non-root image, Caddy, networks; then artifact API | Leaderboard + releases API | Fresh-clone check, workflow tests |
 | **Day 1 · End** | ✅ Local demo: create a run and read it back, from a fresh clone (Milestone B) | | | | | |
