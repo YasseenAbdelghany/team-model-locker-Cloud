@@ -96,6 +96,7 @@ Supporting checks: 55 automated API tests pass against PostgreSQL 16 and moto S3
 | 5 | Blocked: internet → API port 8000 directly | same | Timeout | Timeout (6 s) | ✅ |
 | 6 | Blocked: SSH from a source outside the team list | same, from the laptop | Timeout | Timeout (6 s) | ✅ |
 | 7 | IAM allowed: the instance role reads S3 and EC2 | `bash scripts/status.sh` on EC2 (LabRole) | Resource details | Instance, volumes, snapshot and bucket settings read | ✅ |
+| 7b | IAM: the instance still acts as LabRole after a stop/start (no keys) | `aws sts get-caller-identity --query Arn` on EC2, 2026-12-18 | `assumed-role/LabRole/…` | `arn:aws:sts::607799084840:assumed-role/LabRole/i-0823d6268542e125a` ([screenshot](../evidence/T6/2026-12-18_labrole-identity-after-restart_yasseen.png)) | ✅ |
 | 8 | IAM denied: the instance role creates a user | `aws iam create-user --user-name tml-denied-test` | `AccessDenied` | `AccessDenied … assumed-role/LabRole/i-0823… is not authorized to perform: iam:CreateUser` | ✅ |
 
 Date: 2026-12-17 · Evidence: [probe before deploy](../evidence/T6/2026-12-17_sg-boundary-probe_yasseen.txt) · [probe after deploy](../evidence/T6/2026-12-17_sg-probe-after-deploy_yasseen.txt) · [IAM denial](../evidence/T7/2026-12-17_iam-denied-status-reconcile_yasseen.png) · [SSH](../evidence/milestone-b/2026-12-17_ec2-ssh-docker_yasseen.png) · [network.md](../infrastructure/network.md#verification-t6)
