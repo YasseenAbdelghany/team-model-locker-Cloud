@@ -1,0 +1,4 @@
+# BONUS-01b MCP server (#25). Separate from app/requirements.txt so the core API image never ships it.
+mcp==2.3.0
+httpx2==2.18.1
+uvicorn[standard]==0.34.0
