@@ -16,8 +16,22 @@ Real `app/Dockerfile` + `compose.yaml` + `.env.example` (copied to `.env`) with 
 | `docker compose start db` | `/health` back to 200 and api **healthy** 85 s after the restart |
 | Image user | root (`uid=0`), as intended for the baseline |
 
-## Not covered
+## Second check: `origin/feat/20-runs-validation` (same day)
 
-- `feat/20-runs-validation` (token auth on `/runs`, `003_runs_indexes.sql`) not tested.
+Same files, on the existing `pgdata` volume (no data wiped).
+
+| Check | Result |
+|---|---|
+| Existing volume, indexes before | only `run_metrics_pkey`, `runs_pkey` (init scripts do not re-run) |
+| `psql < db/init/003_runs_indexes.sql` | two `CREATE INDEX`; `runs_dataset_version_idx` and `run_metrics_name_value_idx` now exist, data kept |
+| Fresh volume (separate Compose project `b04fresh`) | `003` ran automatically at first start; both indexes exist; 2 seeded artifact versions |
+| `GET /health` | 200 `{"status":"ok"}` (no token needed) |
+| `POST /runs` without token | 401 `missing bearer token` |
+| `GET /runs/<id>` with a wrong token | 401 `invalid bearer token` |
+| Demo user inserted by hand (`INSERT INTO users ... sha256(token)`), `POST /runs` with its token | 201 |
+
+The token used was a throwaway local value and is not stored in the repository.
+
+## Not covered
 - Simulated S3 fields only; no AWS involved.
 - Nothing run on EC2 (CORE-04).
