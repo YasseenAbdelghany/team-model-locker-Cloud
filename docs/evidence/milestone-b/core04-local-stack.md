@@ -14,4 +14,8 @@ Final `compose.yaml`, `app/Dockerfile`, `proxy/Caddyfile` and `.env.example` wit
 | `docker compose restart api` | back to 200 |
 | `docker compose up -d --force-recreate` | the same run is returned afterwards; `caddy_data` and `caddy_config` volumes kept |
 
+## Re-test on the merged branch (same day, after `origin/main` was merged in)
+
+Branch `docker/12-multistage-caddy` with `origin/main` merged (includes Ahmed's `feat/3-runs-api` app code from PR #31, no token auth yet). `docker compose config` passes. Results: `https://localhost/health` 200; `localhost:8000` refuses connections; `uid=10001(app)`; `tml-backend` internal and `db` has no route out; `POST` and `GET /runs/<id>` through the proxy worked; the same run was returned after `restart api` and `up -d --force-recreate`; Caddy volumes kept. Stopping `db` gave 503 and an unhealthy api after about 61 s; after `start db` the stack was healthy again in 29 s (63 s in the first run, so recovery time varies).
+
 Not covered: real certificate issuance (needs the DNS name and open ports on EC2), data on EBS, reboot with systemd, measurements on the instance.
