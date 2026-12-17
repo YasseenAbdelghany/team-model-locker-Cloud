@@ -1,6 +1,6 @@
 # API and data contract
 
-> **Status: DRAFT v0.1, a proposal to react to.** Owner: Ahmed (B-01). Agree identifiers with Muhammed (B-03) and the artifact lifecycle with Arsany (APP-01b), then change the status to **v1.0** and note the date. After v1.0, change this file first and the code second, in the same PR.
+> **Status: v1.0 · 2026-12-17.** Owner: Ahmed (B-01). Implemented by `db/init/001_schema.sql` and `app/src/locker/`. Identifiers to be confirmed by Muhammed (B-03) and the artifact lifecycle by Arsany (APP-01b) in a comment on #3. From now on, change this file first and the code second, in the same PR.
 
 This contract is what lets four people write code at the same time: Ahmed (runs), Arsany (artifact records), Muhammed (storage and auth) and Mostafa (leaderboard and releases).
 
@@ -75,6 +75,8 @@ erDiagram
 - `artifact_versions`: `UNIQUE (artifact_id, version_number)`, `CHECK (status IN ('pending','committed','failed'))`, `s3_version_id` required when `committed`.
 - `runs`: the dataset version must be a committed `dataset`; the checkpoint version must be a committed `checkpoint`. Enforced in the API (and optionally a trigger).
 - `users`: `CHECK (role IN ('member','lead'))`.
+- `run_metrics`: `metric_name` matches `^[a-z][a-z0-9_]{0,31}$`; `value` is `DOUBLE PRECISION` and finite (no NaN or infinity).
+- `artifact_versions.sha256`: 64 lowercase hex characters.
 - Indexes: `runs (dataset_version_id)`, `run_metrics (metric_name, value DESC)`.
 
 ## Identifiers and S3 layout
@@ -142,8 +144,8 @@ Storage calls (presign, head, copy) live in `services/storage.py` (Muhammed, APP
 {
   "id": "6b1f2a7e-…",
   "name": "distilbert-lr3e-5",
-  "dataset_version": { "id": "1111…", "artifact": "sentiment-reviews", "version": 1 },
-  "checkpoint_version": { "id": "2222…", "artifact": "distilbert-sentiment", "version": 1 },
+  "dataset_version": { "id": "1111…", "artifact": "sentiment-reviews", "version": 1, "s3_version_id": "SIMULATED-dataset-v1" },
+  "checkpoint_version": { "id": "2222…", "artifact": "distilbert-sentiment", "version": 1, "s3_version_id": "SIMULATED-checkpoint-v1" },
   "metrics": { "f1": 0.91, "accuracy": 0.93 },
   "created_by": "member-demo",
   "created_at": "2026-12-20T10:15:00Z"
@@ -216,3 +218,4 @@ Every setting comes from environment variables. `.env.example` (Arsany, B-04) li
 | Version | Date | Change | By |
 |---|---|---|---|
 | 0.1 | 2026-12-17 | Initial draft from the Milestone A proposal | Project setup |
+| 1.0 | 2026-12-17 | Frozen for B-01: run responses include each version's `s3_version_id` (traceability); metric name and value rules; `sha256` format check; `created_by` on runs is nullable until APP-00 lands | Ahmed |
