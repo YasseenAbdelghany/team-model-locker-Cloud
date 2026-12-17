@@ -16,7 +16,7 @@ ACCOUNT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null)
   || { echo "No AWS credentials. Run this in CloudShell." >&2; exit 1; }
 BUCKET=tml-artifacts-$ACCOUNT
 
-if aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null; then
+if aws s3api head-bucket --bucket "$BUCKET" >/dev/null 2>&1; then
   echo "Bucket $BUCKET exists; re-applying its settings."
 else
   aws s3api create-bucket --bucket "$BUCKET" >/dev/null     # us-east-1: no LocationConstraint

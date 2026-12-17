@@ -65,7 +65,7 @@ fi
 
 echo; echo "## S3"
 [ -n "$BUCKET" ] || BUCKET=tml-artifacts-$ACCOUNT
-if aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null; then
+if aws s3api head-bucket --bucket "$BUCKET" >/dev/null 2>&1; then
   VERS=$(aws s3api get-bucket-versioning --bucket "$BUCKET" --query Status --output text)
   ENC=$(aws s3api get-bucket-encryption --bucket "$BUCKET" \
     --query 'ServerSideEncryptionConfiguration.Rules[0].ApplyServerSideEncryptionByDefault.SSEAlgorithm' --output text)

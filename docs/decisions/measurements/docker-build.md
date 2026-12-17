@@ -20,8 +20,26 @@ Baseline ("before") for ADR-003. CORE-04 adds the multi-stage, non-root "after" 
 | Warm rebuild after 1-line code change | 2.8 s | | | single run |
 | Runs as | root (`uid=0`) | | | `docker run --entrypoint id` |
 
-## After (CORE-04, v2 multi-stage, non-root)
+## After (CORE-04, v2 multi-stage, non-root) · measured on the EC2 host
 
-Not measured yet. Re-run the same commands on the same machine, and on the EC2 host, and add the columns here.
+Same commands for both images, on `tml-app` (t3.small, Amazon Linux 2023, Docker 25.0.14), back to back, base image `python:3.12.15-slim-bookworm` already pulled, `--no-cache` so every dependency is reinstalled. One run each ([screenshot](2026-12-17_image-build-ec2_yasseen.png)):
+
+```bash
+time docker build -q --no-cache -f app/Dockerfile.single-stage -t tml-api:v1 ./app
+time docker build -q --no-cache -t tml-api:v2 ./app
+docker image ls tml-api
+```
+
+| Measure | v1 single-stage, root | v2 multi-stage, non-root | Change | Type |
+|---|---|---|---|---|
+| Image size | 204 MB | **194 MB** | −10 MB (−4.9 %) | measured |
+| Cold build (`--no-cache`) | 15.4 s | 18.1 s | +2.7 s (one extra stage and venv copy) | measured |
+| Runs as | root (uid 0) | **uid 10001**, code tree read-only | privilege removed | measured (`docker compose exec api id`) |
+| pip / setuptools / wheel in the final image | present | **absent** | smaller attack surface | measured (removed in the builder stage) |
+| Health check | in Compose only | **built into the image** | portable | — |
+
+Reading: the multi-stage build buys a smaller, non-root image with no packaging tools at runtime for a few extra seconds on a cold build. Warm rebuilds are unchanged because both Dockerfiles copy `requirements.txt` before the code. The size gain is modest because `slim` is already small and every dependency ships as a wheel (nothing is compiled), which is the limitation recorded in ADR-003.
+
+The local Windows baseline above (258 MB) and the EC2 figure (204 MB) are not comparable: they come from different Docker versions and image stores (Docker Desktop vs Docker Engine 25) and different requirement sets. Only the EC2 pair, built back to back on the same host, is compared like for like.
 
 Note: Ahmed's report quotes 1.71 GB for his single-stage image; this baseline is 258 MB. His Dockerfile was a scratch file and is not the one compared here.

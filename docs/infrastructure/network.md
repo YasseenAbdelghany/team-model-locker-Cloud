@@ -109,7 +109,7 @@ SSH sources currently allowed: Yasseen (Learner Lab terminal, `34.211.x.x/32`). 
 | 3 | **Blocked**: PostgreSQL from the internet | same | Timeout | Timeout after 6 s | ✅ |
 | 4 | **Blocked**: API port 8000 from the internet | same | Timeout | Timeout after 6 s | ✅ |
 | 5 | Allowed by the SG, no service yet | same, ports 80 and 443 | Refused | Refused (host reached) | ✅ |
-| 6 | **Allowed**: HTTPS to the application | `curl -sS https://<domain>/health` | `200` | After the stack is deployed (CORE-04) | ⬜ |
+| 6 | **Allowed**: HTTPS to the application | `curl -sS https://54-161-56-181.sslip.io/health` | `200` | `{"status":"ok"}`, valid Let's Encrypt certificate; port 80 redirects (308) ([probe after deploy](../evidence/T6/2026-12-17_sg-probe-after-deploy_yasseen.txt)) | ✅ |
 
 A blocked port **times out** because the security group silently drops the packet. A port the security group allows but nothing listens on is **refused** immediately by the host. Raw output: [docs/evidence/T6/2026-12-17_sg-boundary-probe_yasseen.txt](../evidence/T6/2026-12-17_sg-boundary-probe_yasseen.txt).
 
