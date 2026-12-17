@@ -6,7 +6,9 @@ Start command (used by the Dockerfile and Compose):
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from . import config, db
@@ -24,6 +26,17 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Team Model Locker", version="1.0.0", lifespan=lifespan)
 app.include_router(runs.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+    """422 like FastAPI's default, without echoing the rejected input.
+
+    The default body repeats the input, and a rejected NaN or infinity metric cannot be encoded as JSON,
+    which turned a 422 into a 500. Dropping the input also keeps request data out of error responses.
+    """
+    errors = [{k: v for k, v in e.items() if k not in ("input", "ctx")} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
 
 
 @app.get("/health", tags=["health"])

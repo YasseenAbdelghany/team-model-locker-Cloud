@@ -5,7 +5,25 @@
 ```text
 db/init/
 ├── 001_schema.sql    tables, constraints, indexes (see the data model in the contract)
-└── 002_seed.sql      synthetic seed: two committed versions with fixed IDs, demo users
+├── 002_seed.sql      synthetic seed: two committed versions with fixed IDs
+└── 003_runs_indexes.sql   APP-02a indexes, idempotent (IF NOT EXISTS)
+db/queries/
+└── trace.sql         run or release → exact dataset and checkpoint S3 VersionIds (CORE-01)
+```
+
+### Applying a later file on EC2 (no data loss)
+
+```bash
+docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" < db/init/003_runs_indexes.sql
+```
+
+Every file after `002` must be idempotent (`IF NOT EXISTS`, guarded `ALTER`), so it is safe both on a fresh volume and on the existing EBS data.
+
+### Trace a run to its exact S3 versions
+
+```bash
+docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+  -v run_id="'<run uuid>'" -v release_id=NULL < db/queries/trace.sql
 ```
 
 Compose mounts `db/init/` read-only at `/docker-entrypoint-initdb.d`. Files run in name order.
