@@ -1,4 +1,4 @@
-# Source: operator laptop (public IP 154.180.x.x, NOT in the SSH allow list) · target tml-app after deployment
+# Source: operator laptop (public IP 154.180.x.x, NOT in the SSH allow list) Â· target tml-app after deployment
 $ python infra/network/probe-ports.py 54.161.56.181
 # Security group probe of 54.161.56.181 from outside the VPC, 2026-12-17 21:35:20 UTC, 6 s timeout
    22/tcp  SSH (blocked unless this source is in the team /32 list)   -> TIMEOUT (dropped by the security group)  [6.0s]
@@ -9,7 +9,7 @@ $ python infra/network/probe-ports.py 54.161.56.181
 
 $ curl -sS -w '\nHTTP %{http_code} - TLS verify %{ssl_verify_result} (0 = valid certificate)\n' https://54-161-56-181.sslip.io/health
 {"status":"ok"}
-HTTP 200 � TLS verify 0 (0 = valid certificate)
+HTTP 200 · TLS verify 0 (0 = valid certificate)
 
 $ curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://54-161-56-181.sslip.io/health   # port 80 redirects to HTTPS
 HTTP 308 -> https://54-161-56-181.sslip.io/health
