@@ -80,4 +80,4 @@ The draft multi-stage Dockerfile from PR #35 and the app code of `feat/20-runs-v
 - **pip is still in the final image.** It is removed from the virtualenv, but `python:3.12.15-slim-bookworm` ships its own copy at `/usr/local/bin/pip`.
 - ADR-003 reports 1.71 GB to 250 MB. Its "before" image uses the full `python:3.12` base and `COPY . .`, so that gain comes mostly from the slim base and the layer order, not from the extra stage alone.
 
-These local figures supplement the EC2 pair above, which is the result of record. The pip point: build time removes pip from the virtualenv only; at runtime the base image's `/usr/local/bin/pip` is still on `PATH` ([evidence, local](../../evidence/T2/2026-12-18_pip-in-final-image-local_arsany.txt) — the file is added in PR #42).
+These local figures supplement the EC2 pair above, which is the result of record. The pip point: build time removes pip from the virtualenv only; at runtime the base image's `/usr/local/bin/pip` is still on `PATH` (local evidence in PR #42, `docs/evidence/T2/2026-12-18_pip-in-final-image-local_arsany.txt`).
