@@ -21,7 +21,7 @@ tool list) and runs a tool-calling loop: the model picks a tool, the agent calls
 
 ```bash
 pip install -r agent/requirements.txt
-export MCP_URL=https://<domain>/mcp            # BONUS-01b server behind Caddy (BONUS-01e)
+export MCP_URL=https://<domain>/mcp            # default https://localhost/mcp (local Caddy)
 export TML_TOKEN=<your app bearer token>       # the agent acts as you
 # Provider: Claude (default) ...
 export LLM_API_KEY=<key>                       # or `ant auth login` once on your machine, then leave it unset
@@ -49,4 +49,19 @@ tool shapes) and drive the loop with a scripted model, so they need no provider 
 run after three chained calls; member is refused and the refusal is reported; writes are denied without
 confirmation; a newly added server tool is discovered; a bad token raises `AgentAuthError`.
 
-**Not yet verified:** a run with a real LLM key against the deployed MCP server (needs #25, #27, #28 and a key).
+### Against the real MCP server
+
+`agent/tests/test_live_mcp.py` runs the same loop against the real stack (#25 tools, #26 auth, #28 container and
+Caddy route), still with a scripted model, so it needs no provider key. It is skipped unless the variables are set:
+
+```bash
+docker compose -f compose.yaml -f compose.bonus.yaml up -d --build
+docker compose cp proxy:/data/caddy/pki/authorities/local/root.crt /tmp/caddy-root.crt   # trust Caddy's local CA
+MCP_URL=https://localhost/mcp SSL_CERT_FILE=/tmp/caddy-root.crt \
+TML_LEAD_TOKEN=... TML_MEMBER_TOKEN=... python -m pytest agent/tests/test_live_mcp.py   # the lead test writes a release
+```
+It checks that the five real tools are discovered, the member's promotion is refused by the API (403), the lead's
+run promotes the top-ranked run (ids taken from tool results), and a wrong token raises `AgentAuthError`.
+
+**Not yet verified:** a run with a real LLM key, locally or against the deployed endpoint. Put the key only in your
+shell or a local, git-ignored `.env` (`LLM_API_KEY`, or `ant auth login` for Claude), never in a commit or the video.
