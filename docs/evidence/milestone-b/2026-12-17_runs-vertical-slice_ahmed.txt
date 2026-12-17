@@ -1,0 +1,27 @@
+$ curl -s http://localhost:8000/health
+{"status":"ok"}
+
+$ curl -s -X POST http://localhost:8000/runs -H "Content-Type: application/json" -d '{"name":"baseline","dataset_version_id":"11111111-1111-1111-1111-111111111111","checkpoint_version_id":"22222222-2222-2222-2222-222222222222","metrics":{"f1":0.91,"accuracy":0.93}}'
+{"id":"510e8033-0beb-46cc-b8e5-1f1d9f9532be","name":"baseline","dataset_version":{"id":"11111111-1111-1111-1111-111111111111","artifact":"sentiment-reviews","version":1,"s3_version_id":"SIMULATED-dataset-v1"},"checkpoint_version":{"id":"22222222-2222-2222-2222-222222222222","artifact":"distilbert-sentiment","version":1,"s3_version_id":"SIMULATED-checkpoint-v1"},"metrics":{"f1":0.91,"accuracy":0.93},"created_by":null,"created_at":"2026-12-17T14:09:07.199587Z"}
+HTTP 201
+
+$ curl -s http://localhost:8000/runs/510e8033-0beb-46cc-b8e5-1f1d9f9532be
+{"id":"510e8033-0beb-46cc-b8e5-1f1d9f9532be","name":"baseline","dataset_version":{"id":"11111111-1111-1111-1111-111111111111","artifact":"sentiment-reviews","version":1,"s3_version_id":"SIMULATED-dataset-v1"},"checkpoint_version":{"id":"22222222-2222-2222-2222-222222222222","artifact":"distilbert-sentiment","version":1,"s3_version_id":"SIMULATED-checkpoint-v1"},"metrics":{"f1":0.91,"accuracy":0.93},"created_by":null,"created_at":"2026-12-17T14:09:07.199587Z"}
+HTTP 200
+
+$ # rejected: the checkpoint version used as the dataset (wrong kind)
+{"detail":"version 22222222-2222-2222-2222-222222222222 is a checkpoint, expected a dataset"}
+HTTP 409
+
+$ docker compose exec db psql -U locker -d locker -c "SELECT ..."   (here: local PostgreSQL 16)
+                  id                  |   name   |          dataset_version_id          |        checkpoint_version_id         |          created_at           
+--------------------------------------+----------+--------------------------------------+--------------------------------------+-------------------------------
+ 510e8033-0beb-46cc-b8e5-1f1d9f9532be | baseline | 11111111-1111-1111-1111-111111111111 | 22222222-2222-2222-2222-222222222222 | 2026-12-17 14:09:07.199587+00
+(1 row)
+
+                run_id                | metric_name | value 
+--------------------------------------+-------------+-------
+ 510e8033-0beb-46cc-b8e5-1f1d9f9532be | accuracy    |  0.93
+ 510e8033-0beb-46cc-b8e5-1f1d9f9532be | f1          |  0.91
+(2 rows)
+

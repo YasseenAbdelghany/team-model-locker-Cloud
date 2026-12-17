@@ -25,6 +25,20 @@ app/
 
 The build context for the image is `app/`, so `.dockerignore` lives here. SQL schema and seed files live in [`db/init/`](../db/README.md).
 
+## Run and test locally
+
+```bash
+cd app
+pip install -r requirements-dev.txt
+# API (needs a PostgreSQL built from db/init/*.sql)
+DATABASE_URL=postgresql://locker:change-me@localhost:5432/locker PYTHONPATH=src \
+  uvicorn locker.main:app --host 0.0.0.0 --port 8000
+# Tests create and drop their own throw-away database; any role allowed to CREATE DATABASE works
+TEST_ADMIN_URL=postgresql://postgres@localhost:5432/postgres pytest
+```
+
+Container start command (B-04): `uvicorn locker.main:app --host 0.0.0.0 --port 8000` with `PYTHONPATH=/app/src` (or `pip install` the package). Variables: `DATABASE_URL` (required), `LOG_LEVEL` (optional).
+
 ## Rules
 
 - Configuration comes **only** from environment variables (see the contract's configuration table). No credentials in code.
