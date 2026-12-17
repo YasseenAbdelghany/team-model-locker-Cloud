@@ -37,7 +37,7 @@ You build the **ground everything runs on**: a custom VPC with a public and a pr
 
 Everything is scripted in the repo, so the scripts are also the documentation of what you built.
 
-**1. Open CloudShell** (AWS console → the CloudShell icon at the top, region `us-east-1`). Your lab credentials are already configured there.
+**1. Open CloudShell** (AWS console → the CloudShell icon at the top, region `us-east-1`). Your lab credentials are already configured there. Check first: `aws sts get-caller-identity` must show `assumed-role/voclabs/…`. Do **not** run these scripts in the Learner Lab terminal: its AWS CLI answers as `assumed-role/runserver`, the lab platform's own server, not our account.
 
 **2. Build the network** with [create-network.sh](../../infra/network/create-network.sh):
 ```bash

@@ -67,7 +67,7 @@ If one of these is late, someone else is blocked. Post in the team chat the mome
 | **Reset** permanently deletes everything in the account | Nobody presses Reset |
 | Route 53 cannot register domains | Use `<ip-with-dashes>.sslip.io` as the HTTPS name |
 | LabRole has permissions close to the console user's | AWS CLI on the instance can do the S3, EBS and snapshot work |
-| CloudShell has the lab credentials; the lab's own terminal has `labsuser.pem`; Session Manager works with LabRole | Scripts run in CloudShell; SSH from the lab terminal or your laptop |
+| CloudShell has the lab credentials. The lab's own terminal has `labsuser.pem`, but its AWS CLI answers as `assumed-role/runserver` (the lab platform's server), **not our account** | Run every AWS script in **CloudShell** and check first that `aws sts get-caller-identity` shows `assumed-role/voclabs/…`; use the lab terminal only for SSH |
 | CloudWatch is on the allowed list | Mostafa captures real EC2 metrics |
 | Instance types nano to large, max 9 running; EBS up to 100 GB, gp2/gp3 | Our t3.small + 16 GiB + 10 GiB gp3 design fits |
 | VPN connections keep charging after the session | We do not create any |
