@@ -1,0 +1,61 @@
+# EC2 host
+
+**Owner:** Yasseen Ahmed ElSayed · **Issues:** [#4 B-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/4), [#10 CORE-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/10) · **Requirement:** R1
+
+Launched on 2026-12-17 with [launch-instance.sh](../../infra/ec2/launch-instance.sh) and bootstrapped by [user-data.sh](../../infra/ec2/user-data.sh).
+
+## Instance
+
+| Setting | Value | Why |
+|---|---|---|
+| Name / ID | `tml-app` / `i-0823d6268542e125a` | |
+| AMI | `ami-00f520ee0512d18fc`, Amazon Linux 2023 x86_64, resolved from the public SSM parameter `al2023-ami-kernel-default-x86_64` | AWS-maintained, Docker in its repositories, SSM agent and AWS CLI preinstalled |
+| Instance type | `t3.small` (2 vCPU, 2 GiB) | Caddy + FastAPI + PostgreSQL plus image builds need more than the 1 GiB of a t3.micro; burstable credits suit a mostly idle demo; allowed in the Learner Lab (nano to large) |
+| Region / AZ | `us-east-1` / `us-east-1a` | Lab-approved region; the `vockey` key pair exists only in us-east-1; same AZ as the EBS data volume |
+| Subnet / private IP | `tml-public-1a` / `10.20.1.12` | See [network.md](network.md) |
+| Security group | `tml-web-sg` | 443 and 80 open, 22 from team `/32` only |
+| Metadata service | **IMDSv2 required** (`HttpTokens=required`) | Blocks token-less metadata requests, the classic SSRF path to instance credentials |
+| IAM | `LabInstanceProfile` (role `LabRole`) | Temporary credentials delivered through IMDSv2; no access keys on the instance |
+| Root volume | 16 GiB gp3, deleted with the instance | OS, Docker images and logs; application data lives on the separate EBS data volume (CORE-03) |
+| Key pair | `vockey` (Learner Lab), plus each member's own public key in `authorized_keys` | Nobody shares a private key |
+
+## Bootstrap (first boot)
+
+[user-data.sh](../../infra/ec2/user-data.sh) runs once as root:
+
+1. `dnf -y update`, then install `docker` and `git` from the AL2023 repositories.
+2. Enable and start Docker at boot; add `ec2-user` to the `docker` group.
+3. Install pinned Docker plugins that AL2023 does not package, each checked against its published SHA-256:
+   Docker Compose **v5.8.1** and buildx **v0.39.1**.
+4. Create `/opt/team-model-locker`, owned by `ec2-user`, for the repository.
+
+Verified on 2026-12-17 from the Learner Lab terminal:
+
+```text
+$ docker compose version && docker buildx version && docker run --rm hello-world
+Docker Compose version v5.8.1
+github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+Hello from Docker!
+```
+
+Full host evidence (IMDSv2 rejection, LabRole identity, listening ports): run [host-check.sh](../../infra/ec2/host-check.sh) on the instance.
+
+## Start at boot (CORE-02)
+
+The Learner Lab stops the instance when a session ends and starts it again with the next session. [model-locker.service](../../infra/ec2/model-locker.service) runs `docker compose up -d` in `/opt/team-model-locker` after Docker is up and `/data` is mounted. It is enabled once the Compose stack is deployed (CORE-04).
+
+## Access
+
+| From | Command |
+|---|---|
+| Learner Lab terminal (its IP is in the SSH rules) | `ssh -i ~/.ssh/labsuser.pem ec2-user@<public-ip>` |
+| A team member's laptop (their `/32` and public key added) | `ssh -i ~/.ssh/<their-key> ec2-user@<public-ip>` |
+| Browser only | EC2 console → Connect → Session Manager (works through LabRole) |
+
+## Public IP log
+
+The public IPv4 address changes every time the lab starts the instance. Record it here each session and update the DNS name.
+
+| Date | Session | Public IP | Recorded by |
+|---|---|---|---|
+| 2026-12-17 | 1 · launch | `54.161.56.181` | Yasseen |
