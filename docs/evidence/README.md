@@ -1,5 +1,7 @@
 # Evidence
 
+> **All evidence in one document:** [Team-Model-Locker-Evidence.pdf](Team-Model-Locker-Evidence.pdf) (22 pages, 29 items grouped by project area, each introduced by what it shows and the requirement and test it proves). Rebuild with `python docs/evidence/build-evidence-pdf.py`.
+
 Sanitized proof that each requirement works. Graders read this folder together with the [test matrix](../testing/test-matrix.md).
 
 | Folder | Holds | Main contributors |
