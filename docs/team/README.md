@@ -54,8 +54,25 @@ If one of these is late, someone else is blocked. Post in the team chat the mome
 - All final resources live in **Yasseen's Learner Lab account**. Nobody shares Learner Lab logins or the `vockey` key.
 - Each member SSHes into the EC2 instance with **their own key** (send Yasseen your public key).
 - On the instance, the AWS CLI works through the **LabRole instance profile**, so Muhammed and Mostafa run their S3, EBS and status commands from the instance itself. If LabRole denies an action, Yasseen runs it in his console session while you watch.
-- The instance only runs while Yasseen's lab session is open (up to 4 hours). **The Day 2 AWS session is the team's shared window**: everyone online, everyone runs their tests.
+- The instance only runs while Yasseen's lab session is open. **The Day 2 AWS session is the team's shared window**: everyone online, everyone runs their tests.
 - Before Day 2, rehearse your AWS part in your **own** Learner Lab so nothing is tried for the first time in the shared session.
+
+### Learner Lab rules that matter to us
+
+| Rule (from the Learner Lab README) | What we do |
+|---|---|
+| A session lasts 4 hours, but pressing **Start Lab** again before the timer reaches 0:00 refreshes it | Yasseen refreshes the timer during the Day 2 session, so the 4-hour limit doesn't cut off the shared work |
+| When a session ends, running instances are stopped; the **next Start Lab starts them again** with a new public IP | The systemd unit brings the stack back; log the new IP and update DNS every session |
+| The budget shown in the lab updates only every 8–12 hours; **going over it disables the account and deletes everything** | Stop the instance when not working; Mostafa logs the credit every session |
+| **Reset** permanently deletes everything in the account | Nobody presses Reset |
+| Route 53 cannot register domains | Use `<ip-with-dashes>.sslip.io` as the HTTPS name |
+| LabRole has permissions close to the console user's | AWS CLI on the instance can do the S3, EBS and snapshot work |
+| CloudShell has the lab credentials; the lab's own terminal has `labsuser.pem`; Session Manager works with LabRole | Scripts run in CloudShell; SSH from the lab terminal or your laptop |
+| CloudWatch is on the allowed list | Mostafa captures real EC2 metrics |
+| Instance types nano to large, max 9 running; EBS up to 100 GB, gp2/gp3 | Our t3.small + 16 GiB + 10 GiB gp3 design fits |
+| VPN connections keep charging after the session | We do not create any |
+
+Never commit the lab's README links: they contain a session key in the URL.
 
 ## Shared values (use exactly these)
 
