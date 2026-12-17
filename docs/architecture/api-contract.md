@@ -111,7 +111,7 @@ All endpoints except `/health` require `Authorization: Bearer <token>` (APP-00).
 | GET | `/me` | Who am I (username, role); used by the bonus MCP server to resolve tokens | member | Muhammed | C |
 | POST | `/runs` | Record a run on one dataset version and one checkpoint version with metrics | member | Ahmed | B |
 | GET | `/runs/{run_id}` | One run with its metrics and the versions it references | member | Ahmed | B |
-| GET | `/runs?dataset_version_id=` | Runs on a dataset version | member | Ahmed | C |
+| GET | `/runs?dataset_version_id=&limit=20&offset=0` | Runs, newest first, optionally only on one dataset version; `limit` 1–100 | member | Ahmed | C |
 | POST | `/artifact-versions` | Create a pending version and return a presigned PUT URL | member | Arsany | C |
 | POST | `/artifact-versions/{id}/commit` | Verify the uploaded S3 version, mark committed or failed | member | Arsany | C |
 | GET | `/artifact-versions/{id}` | Metadata of one version | member | Arsany | C |
@@ -218,4 +218,5 @@ Every setting comes from environment variables. `.env.example` (Arsany, B-04) li
 | Version | Date | Change | By |
 |---|---|---|---|
 | 0.1 | 2026-12-17 | Initial draft from the Milestone A proposal | Project setup |
+| 1.1 | 2026-12-17 | APP-02a: `/runs` requires a bearer token and sets `created_by`; `GET /runs` paging; metric rules enforced with 422; 422 bodies no longer echo the rejected input; indexes in `db/init/003_runs_indexes.sql`; trace query in `db/queries/trace.sql` | Ahmed |
 | 1.0 | 2026-12-17 | Frozen for B-01: run responses include each version's `s3_version_id` (traceability); metric name and value rules; `sha256` format check; `created_by` on runs is nullable until APP-00 lands | Ahmed |

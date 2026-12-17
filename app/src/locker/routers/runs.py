@@ -1,14 +1,26 @@
-"""Workflow 2, part 1: record a training run on two exact artifact versions and read it back."""
+"""Workflow 2, part 1: record a training run on two exact artifact versions, read and list runs.
+
+Rules (contract v1.0, APP-02a #20):
+- every endpoint needs a bearer token; created_by is the authenticated user
+- the dataset version must be a committed `dataset`, the checkpoint version a committed `checkpoint`,
+  otherwise 409 and nothing is stored
+- at least one metric; names match METRIC_NAME_RE; values are finite numbers
+"""
+import math
+import re
 from datetime import datetime
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field, field_validator
 
+from ..auth import get_current_user
 from ..db import get_conn
 
-router = APIRouter(prefix="/runs", tags=["runs"])
+router = APIRouter(prefix="/runs", tags=["runs"], dependencies=[Depends(get_current_user)])
+
+METRIC_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 
 
 class RunCreate(BaseModel):
@@ -16,6 +28,23 @@ class RunCreate(BaseModel):
     dataset_version_id: UUID
     checkpoint_version_id: UUID
     metrics: dict[str, float] = Field(min_length=1, max_length=50)
+
+    @field_validator("name")
+    @classmethod
+    def _strip_name(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("name must not be blank")
+        return v.strip()
+
+    @field_validator("metrics")
+    @classmethod
+    def _check_metrics(cls, v: dict[str, float]) -> dict[str, float]:
+        for key, value in v.items():
+            if not METRIC_NAME_RE.fullmatch(key):
+                raise ValueError(f"metric name {key!r} must match {METRIC_NAME_RE.pattern}")
+            if not math.isfinite(value):
+                raise ValueError(f"metric {key!r} must be a finite number")
+        return v
 
 
 class VersionRef(BaseModel):
@@ -80,18 +109,34 @@ def fetch_run(conn: psycopg.Connection, run_id: UUID) -> RunOut | None:
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=RunOut)
-def create_run(body: RunCreate, conn: psycopg.Connection = Depends(get_conn)) -> RunOut:
+def create_run(body: RunCreate, conn: psycopg.Connection = Depends(get_conn),
+               user: dict = Depends(get_current_user)) -> RunOut:
     _check_version(conn, body.dataset_version_id, "dataset")
     _check_version(conn, body.checkpoint_version_id, "checkpoint")
     run_id = conn.execute(
-        "INSERT INTO runs (name, dataset_version_id, checkpoint_version_id) VALUES (%s, %s, %s) RETURNING id",
-        (body.name, body.dataset_version_id, body.checkpoint_version_id)).fetchone()["id"]
+        "INSERT INTO runs (name, dataset_version_id, checkpoint_version_id, created_by) "
+        "VALUES (%s, %s, %s, %s) RETURNING id",
+        (body.name, body.dataset_version_id, body.checkpoint_version_id, user["id"])).fetchone()["id"]
     with conn.cursor() as cur:
         cur.executemany("INSERT INTO run_metrics (run_id, metric_name, value) VALUES (%s, %s, %s)",
                         [(run_id, k, v) for k, v in body.metrics.items()])
     run = fetch_run(conn, run_id)
     assert run is not None
     return run
+
+
+@router.get("", response_model=list[RunOut])
+def list_runs(dataset_version_id: UUID | None = None,
+              limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0),
+              conn: psycopg.Connection = Depends(get_conn)) -> list[RunOut]:
+    """Newest first. With dataset_version_id, only runs on that exact dataset version (uses runs_dataset_version_idx)."""
+    sql, params = RUN_SELECT, []
+    if dataset_version_id is not None:
+        sql += " WHERE r.dataset_version_id = %s"
+        params.append(dataset_version_id)
+    sql += " ORDER BY r.created_at DESC, r.id LIMIT %s OFFSET %s"
+    params += [limit, offset]
+    return [row_to_run(r) for r in conn.execute(sql, params).fetchall()]
 
 
 @router.get("/{run_id}", response_model=RunOut)
