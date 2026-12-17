@@ -38,7 +38,16 @@ github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
 Hello from Docker!
 ```
 
-Full host evidence (IMDSv2 rejection, LabRole identity, listening ports): run [host-check.sh](../../infra/ec2/host-check.sh) on the instance.
+Host check on 2026-12-17 with [host-check.sh](../../infra/ec2/host-check.sh) ([screenshot](../evidence/milestone-b/2026-12-17_host-check_yasseen.webp)):
+
+| Check | Result |
+|---|---|
+| OS | Amazon Linux 2023.12.20261217 |
+| Docker / Compose / buildx | 25.0.14 / v5.8.1 / v0.39.1; Docker `enabled` and `active` at boot; `ec2-user` in the `docker` group |
+| IMDS request **without** a token | `HTTP 401`: IMDSv1 is rejected |
+| IMDS request with a session token | `HTTP 200` |
+| Identity from the instance | `assumed-role/LabRole/i-0823d6268542e125a`; `aws configure list` shows the `iam-role` source; no credentials file in `~/.aws` |
+| Listening sockets | Only `sshd` on 22 (and containerd on 127.0.0.1); nothing on 80, 443, 5432 or 8000 yet |
 
 ## Start at boot (CORE-02)
 
