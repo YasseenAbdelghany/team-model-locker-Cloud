@@ -1,0 +1,6 @@
+# Reverse proxy: the only container that publishes ports (80 and 443).
+# SITE_ADDRESS is "localhost" locally (Caddy's own local CA) and the DNS name on EC2.
+{$SITE_ADDRESS} {
+	encode gzip
+	reverse_proxy api:8000
+}

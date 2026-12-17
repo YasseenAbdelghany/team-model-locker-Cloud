@@ -1,5 +1,5 @@
-# Milestone B stack: api + db. Caddy and the internal-only backend network
-# arrive in CORE-04.
+# Final stack (CORE-04): proxy -> api -> db.
+# Only proxy publishes ports. db sits on an internal network with no route out.
 name: team-model-locker
 
 services:
@@ -20,8 +20,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    networks: [tml]
-    # No ports: the database is reachable only from other containers.
+    networks: [backend]
+    # No ports: the database is reachable only from api, over the backend network.
 
   api:
     build: ./app
@@ -30,8 +30,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "127.0.0.1:8000:8000"
+    # No published port: traffic arrives through proxy.
     healthcheck:
       # Slim images have no curl, so use Python.
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status == 200 else 1)"]
@@ -39,11 +38,34 @@ services:
       timeout: 3s
       retries: 5
       start_period: 15s
-    networks: [tml]
+    networks: [frontend, backend]
+
+  proxy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Keep both: otherwise every recreation requests a new certificate.
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [frontend]
 
 networks:
-  tml:
-    name: tml-net
+  frontend:
+    name: tml-frontend
+  backend:
+    name: tml-backend
+    internal: true   # no route out: db cannot reach the internet
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
