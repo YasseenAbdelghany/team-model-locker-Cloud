@@ -7,7 +7,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.12-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Status](https://img.shields.io/badge/status-Milestone%20B%20in%20progress-yellow)
+![Status](https://img.shields.io/badge/deployed-AWS%20EC2%20%C2%B7%20T1%E2%80%93T8%20passing-brightgreen)
 
 **Team Model Locker** is the CSE363 Cloud Computing team project of six students at the Faculty of Computer Science & Engineering, Alamein International University. It is a small cloud service that keeps every version of a student ML team's datasets and checkpoints, records which data produced which model and score, and shares one exact file through a short-lived private link. It runs as a Docker Compose stack on Amazon EC2 inside a custom VPC, with PostgreSQL on a persistent EBS volume and artifacts in a private, versioned S3 bucket.
 
@@ -221,8 +221,8 @@ Every member leads one area, makes identifiable commits and must be able to answ
 | Milestone | When | Goal | Status |
 |---|---|---|---|
 | **A** · Proposal and architecture | Week 11 | 1–2 page proposal, architecture, cost and risk, team roles | ✅ Submitted ([proposal](docs/proposal/milestone-a-proposal.pdf)) |
-| **B** · Technical checkpoint | Week 13 | Local multi-container vertical slice, initial Dockerfile and Compose, EC2/VPC evidence, risks | 🟡 In progress |
-| **C** · Final submission | Week 14 | Full deployment on AWS, tests T1–T8, report, README, evidence, live demo | ⬜ Planned |
+| **B** · Technical checkpoint | Week 13 | Local multi-container vertical slice, initial Dockerfile and Compose, EC2/VPC evidence, risks | ✅ Done |
+| **C** · Final submission | Week 14 | Full deployment on AWS, tests T1–T8, report, README, evidence, live demo | 🟢 Deployed, T1–T8 passing; report and demo in progress |
 | Bonus · AI agent and MCP | After core | Remote MCP server, in-app agent, Claude and Codex clients (10 marks) | ⬜ Optional |
 
 Work is tracked as [GitHub issues](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues) across three [milestones](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/milestones), grouped by milestone and labelled by requirement (`R1 · EC2` … `R8 · Ops & cost`). Each issue states its owner, dependencies, tasks, acceptance criteria and the evidence to capture. The detailed plan, ownership matrix and dependency graph are in **[docs/project-plan.md](docs/project-plan.md)**.
@@ -288,7 +288,7 @@ team-model-locker-Cloud/
 
 ## Getting started
 
-> 🚧 The commands below are the target workflow. Each section is completed and verified by its owner as the matching issue lands, and checked from a fresh clone by Soha (CORE-06).
+Every command below was run on 2026-12-17: locally for development, and on AWS for the deployment the tests in [docs/testing/test-matrix.md](docs/testing/test-matrix.md) refer to.
 
 ### Prerequisites
 
@@ -296,76 +296,74 @@ team-model-locker-Cloud/
 |---|---|---|
 | Git | 2.40+ | Source control |
 | Docker Desktop or Docker Engine | Compose v2 | Local stack |
-| Python | 3.12 | Running tests and local development |
-| AWS CLI | v2 | Scripts in `scripts/` and `infra/` |
-| AWS Academy Learner Lab access | — | Deployment (region `us-east-1`) |
+| Python | 3.12 | Running the tests |
+| AWS Academy Learner Lab | region `us-east-1` | Deployment (scripts run in CloudShell, no local AWS setup needed) |
 
-Windows users: run shell scripts from Git Bash, WSL or the EC2 host. The repository forces LF line endings through `.gitattributes`; do not convert scripts to CRLF.
+Windows users: run shell scripts from Git Bash, WSL, CloudShell or the EC2 host. The repository forces LF line endings through `.gitattributes`.
 
-### Local startup · available after B-04
+### Local startup
 
 ```bash
 git clone https://github.com/YasseenAbdelghany/team-model-locker-Cloud.git
 cd team-model-locker-Cloud
-cp .env.example .env            # then replace every change-me value
+cp .env.example .env              # replace every change-me; leave S3_BUCKET empty to run without S3
 docker compose up -d --build
-docker compose ps               # api and db should be "healthy"
-docker compose logs --tail 30   # recent output of both services
-curl -s http://localhost:8000/health
-docker compose port db 5432     # no host port: prints ":0" (Compose 5.x) or nothing
+docker compose ps                 # proxy, api and db: "healthy"
+curl -k https://localhost/health  # Caddy serves localhost with its own local certificate
 ```
 
-Before starting, edit `.env`: replace every `change-me` and keep `DATABASE_URL` consistent with `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`. The API listens on `127.0.0.1:8000` only and the database has no host port.
+Only the proxy publishes ports (80, 443); the API and the database are reachable only inside Docker. Data stays in the `pgdata` volume across `docker compose down` / `up -d`; `docker compose down -v` deletes it (local only, never on EC2). Init scripts in `db/init/` run only on an empty data directory; apply a new numbered script to an existing database with `docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/init/<file>.sql`.
 
-Stop and restart (the data stays in the `pgdata` volume):
+Every endpoint except `/health` needs `Authorization: Bearer <token>`. At start-up the API creates `lead-demo` (`SEED_LEAD_TOKEN`) and `member-demo` (`SEED_MEMBER_TOKEN`) from `.env`, storing only SHA-256 hashes. The interactive API documentation is at `/docs`.
+
+### AWS deployment
+
+About 15 minutes from an empty Learner Lab account. Details and the reasons for each setting are in [docs/infrastructure](docs/infrastructure/README.md).
+
+**In CloudShell** (AWS console → CloudShell, region us-east-1):
 
 ```bash
-docker compose down             # stops and removes containers, keeps the data
-docker compose up -d
+git clone https://github.com/YasseenAbdelghany/team-model-locker-Cloud.git && cd team-model-locker-Cloud
+bash infra/network/create-network.sh        # VPC, public + private subnets, IGW, routes, S3 endpoint, security group
+bash infra/network/allow-ssh.sh <ip> <name>  # optional: SSH from one /32 per team member
+bash infra/ec2/launch-instance.sh            # t3.small, Amazon Linux 2023, IMDSv2, LabInstanceProfile, Docker bootstrap
+bash infra/storage/s3-setup.sh               # private, versioned, encrypted bucket with lifecycle rules
+bash infra/storage/ebs-create-attach.sh      # 10 GiB gp3 data volume in the instance's AZ
 ```
 
-`docker compose down -v` also **deletes the database volume**. Use it locally only, never on EC2.
-
-Database init scripts in `db/init/` run only when the data volume is empty. When a new script such as `003_runs_indexes.sql` arrives and you already have data, apply it by hand instead of wiping:
+**On the instance** (EC2 → tml-app → Connect → Session Manager, then `sudo su - ec2-user`):
 
 ```bash
-docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/init/003_runs_indexes.sql
+git clone https://github.com/YasseenAbdelghany/team-model-locker-Cloud.git /opt/team-model-locker
+cd /opt/team-model-locker
+sudo bash infra/storage/ebs-mount.sh         # XFS on the data volume, mounted at /data by UUID
+bash infra/ec2/deploy.sh                     # .env with random secrets, build, start, health wait, systemd at boot
 ```
 
-Record a run against the two seeded synthetic versions and read it back:
+`deploy.sh` prints the address: `https://<public-ip-with-dashes>.sslip.io`. Caddy obtains a Let's Encrypt certificate for it automatically. After every lab restart the instance gets a new IP and `model-locker.service` points Caddy at the new name before starting the stack.
+
+### Testing
 
 ```bash
-curl -s -X POST http://localhost:8000/runs \
-  -H "Content-Type: application/json" \
-  -d '{"name":"baseline","dataset_version_id":"11111111-1111-1111-1111-111111111111","checkpoint_version_id":"22222222-2222-2222-2222-222222222222","metrics":{"f1":0.91,"accuracy":0.93}}'
-curl -s http://localhost:8000/runs/<run_id>
+cd app && TEST_ADMIN_URL=postgresql://postgres@localhost:5432/postgres pytest   # 55 API tests (PostgreSQL + moto S3)
 ```
 
-Every endpoint except `/health` needs a bearer token. At start-up the API creates two demo users from `.env`: `lead-demo` with `SEED_LEAD_TOKEN` and `member-demo` with `SEED_MEMBER_TOKEN` (stored as SHA-256 hashes only). Add `-H "Authorization: Bearer <SEED_MEMBER_TOKEN value>"` to the requests above; `GET /me` shows who a token belongs to.
-
-### AWS deployment · completed in CORE-02, CORE-03 and CORE-04
-
-1. Start the Learner Lab session and the EC2 instance; note the new public IP ([runbook](docs/operations/runbook.md)).
-2. Networking, EC2 bootstrap and the security group: [docs/infrastructure](docs/infrastructure/README.md).
-3. EBS volume mounted at `/data`, S3 bucket with versioning: [infra/storage](infra/storage/README.md).
-4. On the instance: clone, create `.env` from `.env.example` with real values, `docker compose up -d --build`, enable the systemd unit.
-5. Verify: `scripts/status.sh` and `curl https://<domain>/health`.
-
-### Testing · completed in CORE-06
+End to end against a deployment (both workflows, 29 checks; on the instance the tokens come from `.env`):
 
 ```bash
-BASE_URL=http://localhost:8000 ./tests/smoke/checkpoint.sh
+cd /opt/team-model-locker && set -a && . ./.env && set +a
+BASE_URL=https://$SITE_ADDRESS MEMBER_TOKEN=$SEED_MEMBER_TOKEN LEAD_TOKEN=$SEED_LEAD_TOKEN bash tests/smoke/workflows.sh
 ```
 
-The test plan and results for T1–T8 live in [docs/testing/test-matrix.md](docs/testing/test-matrix.md).
+Operations checks: `bash scripts/status.sh` (AWS resources) and `bash scripts/reconcile-s3-db.sh` (S3 vs database, report only). Backup and restore: `bash infra/storage/snapshot-restore-test.sh`. Results of T1–T8 with evidence: [docs/testing/test-matrix.md](docs/testing/test-matrix.md).
 
-### Troubleshooting · completed in CORE-05 and CORE-06
+### Troubleshooting
 
-Common failures and their fixes are collected in the [operations runbook](docs/operations/runbook.md).
+The [operations runbook](docs/operations/runbook.md) lists the session routine, health checks, failure scenarios with fixes, and every incident met during the project.
 
-### Teardown · completed in CORE-05
+### Teardown
 
-Follow the tested [cleanup checklist](docs/operations/cleanup-checklist.md) so nothing keeps charging the lab credit.
+Follow the [cleanup checklist](docs/operations/cleanup-checklist.md) in order (instance, volumes, snapshots, bucket versions, endpoint, security group, IGW, subnets, VPC) and finish with the tag query that must return nothing.
 
 ## How we work
 

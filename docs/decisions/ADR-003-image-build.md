@@ -36,6 +36,16 @@ Method: both Dockerfiles in [`measurements/`](measurements/), built from this re
 | Packages that can carry CVEs | Full Debian with compilers | Slim Debian, no compilers in the final image | source (2), opinion |
 | C · Alpine | not built: psycopg and uvicorn's extras rely on manylinux (glibc) wheels; musl would force source builds | | source (3), opinion |
 
+**Second measurement, on the deployment host.** A above compares against a naive full-Debian single-stage image. The repository's own baseline (`app/Dockerfile.single-stage`, already on `slim` with requirements copied first) was also built back to back with the final multi-stage Dockerfile on `tml-app` (t3.small, Docker 25.0.14), `--no-cache`, one run each ([details](measurements/docker-build.md#after-core-04-v2-multi-stage-non-root--measured-on-the-ec2-host)):
+
+| Criterion | Slim single-stage (root) | Final multi-stage (non-root) | Type |
+|---|---|---|---|
+| Image size | 204 MB | **194 MB** (−4.9 %) | **measured** |
+| Cold build | 15.4 s | 18.1 s | **measured** |
+| Runs as | uid 0 | **uid 10001** | **measured** |
+
+Most of the size win in the first table comes from the `slim` base and from not copying the whole build context; once those are in place, multi-stage adds a further 10 MB (pip, setuptools, wheel and byte-code caches left behind) and, more importantly, removes root and packaging tools from the runtime image.
+
 ## Sources
 
 1. Docker, *Multi-stage builds*, https://docs.docker.com/build/building/multi-stage/
