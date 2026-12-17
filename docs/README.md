@@ -3,6 +3,7 @@
 | Folder or file | What is in it | Owner |
 |---|---|---|
 | [project-plan.md](project-plan.md) | Timeline, ownership, dependencies, rubric map, AWS environment, conventions | Team |
+| [team/](team/README.md) | Two-day sprint plan and one report per engineer | Team |
 | [architecture/](architecture/README.md) | Diagrams, workflow traces, API and data contract | Ahmed |
 | [decisions/](decisions/README.md) | Three design-decision records and measurements | Ahmed |
 | [infrastructure/](infrastructure/README.md) | Network, EC2, IAM matrix, storage | Yasseen, Muhammed |

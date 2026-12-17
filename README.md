@@ -209,7 +209,7 @@ The full endpoint list, data model and configuration variables are in the [API a
 | 2 | **Yasseen Ahmed ElSayed** | [@YasseenAbdelghany](https://github.com/YasseenAbdelghany) | 23101608 | AWS compute and networking | EC2, VPC, subnets, routes, security groups, network boundary tests | R1 · R2 · T6 (network) |
 | 3 | **Muhammed Adel Abdulrahman** | [@MuhammedAdel68](https://github.com/MuhammedAdel68) | 23101899 | Identity and storage | LabRole and IAM matrix, S3 versioning, presigned URLs, EBS, snapshot recovery | R3 · R4 · R5 · T3–T6 |
 | 4 | **Arsany Refaat Fathy** | [@ArsanyRefaat](https://github.com/ArsanyRefaat) | 23101553 | Docker and deployment | Dockerfile, Compose, health checks, Caddy, EC2 deployment | R6 · T1–T3 · T8 |
-| 5 | **Mostafa Mohamed Ahmed** | _to add_ | 23101601 | Automation and cost | AWS CLI scripts, monitoring, cost, cleanup | R7 · R8 · T7 · T8 |
+| 5 | **Mostafa Mohamed Ahmed** | [@mstfaBarakat](https://github.com/mstfaBarakat) | 23101601 | Automation and cost | AWS CLI scripts, monitoring, cost, cleanup | R7 · R8 · T7 · T8 |
 | 6 | **Soha Hossam Eldin** | [@Sohahossam](https://github.com/Sohahossam) | 23101397 | Testing and documentation | Tests T1–T8, README, report, contribution log, final submission | T1–T8 · docs |
 
 Every member leads one area, makes identifiable commits and must be able to answer questions beyond their own area in the final demonstration.
@@ -346,6 +346,7 @@ Follow the tested [cleanup checklist](docs/operations/cleanup-checklist.md) so n
 
 ## How we work
 
+- **Start with your sprint report** in [docs/team](docs/team/README.md): what you own, who you depend on, and the steps for both days.
 - **Every task is an issue** with one owner, acceptance criteria and the evidence to capture. Pick up your own issues first.
 - **Branch per issue** (`feat/12-runs-endpoints`), open a pull request that says `Closes #12`, and ask a reviewer from **another lead area**.
 - **Commit your own work** with your own Git identity. The history is part of the individual assessment.
@@ -381,7 +382,7 @@ The estimate is updated with measured runtime in [docs/operations/cost-estimate.
 
 | Document | Owner |
 |---|---|
-| [Project plan](docs/project-plan.md) | Team |
+| [Project plan](docs/project-plan.md) · [**Team sprint reports**](docs/team/README.md) | Team |
 | [Architecture](docs/architecture/README.md) · [API and data contract](docs/architecture/api-contract.md) | Ahmed |
 | [Design decisions](docs/decisions/README.md) | Ahmed |
 | [Infrastructure: network, EC2, IAM, storage](docs/infrastructure/README.md) | Yasseen · Muhammed |
