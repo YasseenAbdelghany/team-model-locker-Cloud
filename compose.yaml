@@ -1,0 +1,49 @@
+# Milestone B stack: api + db. Caddy and the internal-only backend network
+# arrive in CORE-04.
+name: team-model-locker
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      # PG_DATA_DIR is a volume name locally (pgdata) and the EBS path on EC2
+      # (/data/postgres, a subdirectory because the mount root has lost+found).
+      - ${PG_DATA_DIR:-pgdata}:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [tml]
+    # No ports: the database is reachable only from other containers.
+
+  api:
+    build: ./app
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      # Slim images have no curl, so use Python.
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status == 200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    networks: [tml]
+
+networks:
+  tml:
+    name: tml-net
+
+volumes:
+  pgdata:

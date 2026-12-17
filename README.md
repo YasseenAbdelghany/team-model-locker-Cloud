@@ -308,7 +308,26 @@ cd team-model-locker-Cloud
 cp .env.example .env            # then replace every change-me value
 docker compose up -d --build
 docker compose ps               # api and db should be "healthy"
+docker compose logs --tail 30   # recent output of both services
 curl -s http://localhost:8000/health
+docker compose port db 5432     # no host port: prints ":0" (Compose 5.x) or nothing
+```
+
+Before starting, edit `.env`: replace every `change-me` and keep `DATABASE_URL` consistent with `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`. The API listens on `127.0.0.1:8000` only and the database has no host port.
+
+Stop and restart (the data stays in the `pgdata` volume):
+
+```bash
+docker compose down             # stops and removes containers, keeps the data
+docker compose up -d
+```
+
+`docker compose down -v` also **deletes the database volume**. Use it locally only, never on EC2.
+
+Database init scripts in `db/init/` run only when the data volume is empty. When a new script such as `003_runs_indexes.sql` arrives and you already have data, apply it by hand instead of wiping:
+
+```bash
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/init/003_runs_indexes.sql
 ```
 
 Record a run against the two seeded synthetic versions and read it back:
@@ -319,6 +338,8 @@ curl -s -X POST http://localhost:8000/runs \
   -d '{"name":"baseline","dataset_version_id":"11111111-1111-1111-1111-111111111111","checkpoint_version_id":"22222222-2222-2222-2222-222222222222","metrics":{"f1":0.91,"accuracy":0.93}}'
 curl -s http://localhost:8000/runs/<run_id>
 ```
+
+Once the runs validation work (#20) is merged, `/runs` needs a bearer token and returns 401 without one. Until the user seeding of APP-00 (#15) exists, create a demo user by hand and send `-H "Authorization: Bearer <token>"`.
 
 ### AWS deployment · completed in CORE-02, CORE-03 and CORE-04
 
