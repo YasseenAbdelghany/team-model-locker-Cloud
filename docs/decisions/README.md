@@ -8,9 +8,9 @@ Copy [adr-template.md](adr-template.md) to start a record.
 
 | # | Decision question | Measurement | Status |
 |---|---|---|---|
-| ADR-001 | Where should artifact bytes and run records live: S3, EBS or database BLOBs? | Optional: upload and retrieval timing for a sample file | To do |
-| ADR-002 | Where should the services sit in the network, and what does the private subnet add without a NAT Gateway? | Connectivity tests from T6 | To do |
-| ADR-003 | How should the API image be built: single-stage or multi-stage, slim or alpine, root or non-root? | **Image size and build time before and after**, from CORE-04 (Arsany) | To do |
+| [ADR-001](ADR-001-artifact-storage.md) | Where should artifact bytes and run records live: S3, EBS or database BLOBs? | Trace query test; cost estimate | Accepted, review pending |
+| [ADR-002](ADR-002-network-placement.md) | Where should the services sit in the network, and what does the private subnet add without a NAT Gateway? | Connectivity tests from T6 (⏳ EC2) | Accepted, T6 evidence pending |
+| [ADR-003](ADR-003-image-build.md) | How should the API image be built: single-stage or multi-stage, slim or alpine, root or non-root? | **Measured**: 1.71 GB → 250 MB, rebuild 11.6 s → 0.47 s, uid 0 → 10001 | Accepted, re-run on EC2 in CORE-04 |
 
 Other questions from the brief, if one of the above changes: EC2 versus managed compute, one container versus multiple services, vertical versus horizontal scaling.
 

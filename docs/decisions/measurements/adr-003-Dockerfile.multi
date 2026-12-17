@@ -1,0 +1,12 @@
+FROM python:3.12-slim AS build
+WORKDIR /build
+COPY requirements.txt .
+RUN --mount=type=secret,id=ca,target=/etc/proxy-ca.crt PIP_CERT=/etc/proxy-ca.crt pip install --no-cache-dir --prefix=/install -r requirements.txt
+FROM python:3.12-slim
+RUN useradd --uid 10001 --no-create-home app
+COPY --from=build /install /usr/local
+WORKDIR /app
+COPY src/ ./src/
+ENV PYTHONPATH=/app/src PYTHONDONTWRITEBYTECODE=1
+USER app
+CMD ["uvicorn", "locker.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,18 @@
+# ADR-003 raw measurement output, 2026-12-17 (Ahmed). Method in ADR-003-image-build.md.
+single cold build (base image cached, build cache pruned) run 1: 34.177229725 s
+single cold build (base image cached, build cache pruned) run 2: 32.394558174 s
+single cold build (base image cached, build cache pruned) run 3: 31.555863724 s
+single rebuild after code-only change run 1: 11.322885133 s
+single rebuild after code-only change run 2: 12.376093572 s
+single rebuild after code-only change run 3: 11.057730840 s
+single image size: 1706788978 bytes
+single runs as: uid=0(root) gid=0(root) groups=0(root)
+multi cold build (base image cached, build cache pruned) run 1: 15.806007667 s
+multi cold build (base image cached, build cache pruned) run 2: 15.508853647 s
+multi cold build (base image cached, build cache pruned) run 3: 13.354179208 s
+multi rebuild after code-only change run 1: .574824524 s
+multi rebuild after code-only change run 2: .414593624 s
+multi rebuild after code-only change run 3: .423226501 s
+multi image size: 250268048 bytes
+multi runs as: uid=10001(app) gid=10001(app) groups=10001(app)
+Docker 29.9.3, 4 vCPU, x86_64

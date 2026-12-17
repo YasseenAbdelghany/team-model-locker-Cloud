@@ -55,9 +55,11 @@ Student ML teams train on Colab or Kaggle, keep code on GitHub (which rejects fi
 
 ## Architecture
 
-![Diagram status](https://img.shields.io/badge/diagram-planned%20architecture%20%28Milestone%20A%29-lightgrey)
+**As-deployed diagram** (CORE-01, source [docs/architecture/architecture.py](docs/architecture/architecture.py); dashed = planned or not deployed):
 
-The final, as-deployed diagram is produced in [CORE-01](docs/architecture/README.md). Until then this is the approved Milestone A design.
+![As-deployed architecture](docs/architecture/architecture.png)
+
+Both workflows are traced layer by layer in [docs/architecture/workflows.md](docs/architecture/workflows.md). The Mermaid diagram below is the approved **Milestone A planned design**, kept for reference.
 
 ```mermaid
 flowchart TB
