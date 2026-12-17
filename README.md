@@ -203,14 +203,14 @@ The full endpoint list, data model and configuration variables are in the [API a
 
 ## Team
 
-| # | Member | ID | Lead area | Owns in this project | Requirements |
-|---|---|---|---|---|---|
-| 1 | **Ahmed Khaled Ahmed** | 23101545 | Solution architect / researcher | Architecture, research, three design decisions, integration review, runs data model and API | Research · Workflow 2 |
-| 2 | **Yasseen Ahmed ElSayed** | 23101608 | AWS compute and networking | EC2, VPC, subnets, routes, security groups, network boundary tests | R1 · R2 · T6 (network) |
-| 3 | **Muhammed Adel Abdulrahman** | 23101899 | Identity and storage | LabRole and IAM matrix, S3 versioning, presigned URLs, EBS, snapshot recovery | R3 · R4 · R5 · T3–T6 |
-| 4 | **Arsany Refaat Fathy** | 23101553 | Docker and deployment | Dockerfile, Compose, health checks, Caddy, EC2 deployment | R6 · T1–T3 · T8 |
-| 5 | **Mostafa Mohamed Ahmed** | 23101601 | Automation and cost | AWS CLI scripts, monitoring, cost, cleanup | R7 · R8 · T7 · T8 |
-| 6 | **Soha Hossam Eldin** | 23101397 | Testing and documentation | Tests T1–T8, README, report, contribution log, final submission | T1–T8 · docs |
+| # | Member | GitHub | ID | Lead area | Owns in this project | Requirements |
+|---|---|---|---|---|---|---|
+| 1 | **Ahmed Khaled Ahmed** | [@ahklsfg](https://github.com/ahklsfg) | 23101545 | Solution architect / researcher | Architecture, research, three design decisions, integration review, runs data model and API | Research · Workflow 2 |
+| 2 | **Yasseen Ahmed ElSayed** | [@YasseenAbdelghany](https://github.com/YasseenAbdelghany) | 23101608 | AWS compute and networking | EC2, VPC, subnets, routes, security groups, network boundary tests | R1 · R2 · T6 (network) |
+| 3 | **Muhammed Adel Abdulrahman** | [@MuhammedAdel68](https://github.com/MuhammedAdel68) | 23101899 | Identity and storage | LabRole and IAM matrix, S3 versioning, presigned URLs, EBS, snapshot recovery | R3 · R4 · R5 · T3–T6 |
+| 4 | **Arsany Refaat Fathy** | _to add_ | 23101553 | Docker and deployment | Dockerfile, Compose, health checks, Caddy, EC2 deployment | R6 · T1–T3 · T8 |
+| 5 | **Mostafa Mohamed Ahmed** | _to add_ | 23101601 | Automation and cost | AWS CLI scripts, monitoring, cost, cleanup | R7 · R8 · T7 · T8 |
+| 6 | **Soha Hossam Eldin** | [@Sohahossam](https://github.com/Sohahossam) | 23101397 | Testing and documentation | Tests T1–T8, README, report, contribution log, final submission | T1–T8 · docs |
 
 Every member leads one area, makes identifiable commits and must be able to answer questions beyond their own area in the final demonstration.
 
@@ -223,22 +223,35 @@ Every member leads one area, makes identifiable commits and must be able to answ
 | **C** · Final submission | Week 14 | Full deployment on AWS, tests T1–T8, report, README, evidence, live demo | ⬜ Planned |
 | Bonus · AI agent and MCP | After core | Remote MCP server, in-app agent, Claude and Codex clients (10 marks) | ⬜ Optional |
 
-Work is tracked as GitHub issues, grouped by milestone and labelled by requirement (`R1 · EC2` … `R8 · Ops & cost`). Each issue states its owner, dependencies, tasks, acceptance criteria and the evidence to capture. The detailed plan, ownership matrix and dependency graph are in **[docs/project-plan.md](docs/project-plan.md)**.
+Work is tracked as [GitHub issues](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues) across three [milestones](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/milestones), grouped by milestone and labelled by requirement (`R1 · EC2` … `R8 · Ops & cost`). Each issue states its owner, dependencies, tasks, acceptance criteria and the evidence to capture. The detailed plan, ownership matrix and dependency graph are in **[docs/project-plan.md](docs/project-plan.md)**.
+
+### Where each member starts
+
+Everyone begins with [ONBOARD](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/1). Parent issues: [Milestone B](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/2) · [Workflow 1](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/16) · [Workflow 2](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/19) · [Bonus](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/23).
+
+| Member | Milestone B | Milestone C core | Workflow | Bonus |
+|---|---|---|---|---|
+| Ahmed | [B-01](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/3) | [CORE-01](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/9) | [APP-02a](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/20) | [BONUS-01a](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/24) |
+| Yasseen | [B-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/4) | [CORE-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/10) | — | [BONUS-01d](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/27) |
+| Muhammed | [B-03](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/5) | [CORE-03](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/11) | [APP-00](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/15) · [APP-01a](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/17) | [BONUS-01c](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/26) |
+| Arsany | [B-04](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/6) | [CORE-04](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/12) | [APP-01b](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/18) | [BONUS-01e](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/28) |
+| Mostafa | [B-05](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/7) | [CORE-05](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/13) | [APP-02b](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/21) | [BONUS-01b](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/25) |
+| Soha | [B-06](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/8) | [CORE-06](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/14) | [APP-02c](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/22) | [BONUS-01f](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/29) |
 
 ### Requirement traceability
 
 | Requirement | Lead | Supporting | Work items | Verified by |
 |---|---|---|---|---|
-| R1 · EC2 compute and delivery | Yasseen | Arsany | B-02, CORE-02 | T1, T6 |
-| R2 · VPC and network isolation | Yasseen | Muhammed | B-02, CORE-02 | T6 |
-| R3 · IAM and access control | Muhammed | Yasseen | B-03, CORE-03, APP-00 | T6 |
-| R4 · EBS persistence and recovery | Muhammed | Arsany | CORE-03 | T3, T5 |
-| R5 · S3 versioning and protected sharing | Muhammed | Arsany | B-03, CORE-03, APP-01 | T4 |
-| R6 · Docker multi-container solution | Arsany | Ahmed | B-04, CORE-04 | T2, T3, T8 |
-| R7 · AWS CLI and repeatable operations | Mostafa | Muhammed | B-05, CORE-05 | T7 |
-| R8 · Operations, reliability and cost | Mostafa | Arsany, Soha | B-05, CORE-05 | T8 |
-| Research · three design decisions | Ahmed | Everyone | CORE-01 | Report §4 |
-| Testing and documentation | Soha | Everyone | B-06, CORE-06, APP-02c | T1–T8 |
+| R1 · EC2 compute and delivery | Yasseen | Arsany | [B-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/4), [CORE-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/10) | T1, T6 |
+| R2 · VPC and network isolation | Yasseen | Muhammed | [B-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/4), [CORE-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/10) | T6 |
+| R3 · IAM and access control | Muhammed | Yasseen | [B-03](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/5), [CORE-03](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/11), [APP-00](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/15) | T6 |
+| R4 · EBS persistence and recovery | Muhammed | Arsany | [CORE-03](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/11) | T3, T5 |
+| R5 · S3 versioning and protected sharing | Muhammed | Arsany | [B-03](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/5), [CORE-03](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/11), [APP-01](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/16) | T4 |
+| R6 · Docker multi-container solution | Arsany | Ahmed | [B-04](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/6), [CORE-04](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/12) | T2, T3, T8 |
+| R7 · AWS CLI and repeatable operations | Mostafa | Muhammed | [B-05](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/7), [CORE-05](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/13) | T7 |
+| R8 · Operations, reliability and cost | Mostafa | Arsany, Soha | [B-05](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/7), [CORE-05](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/13) | T8 |
+| Research · three design decisions | Ahmed | Everyone | [CORE-01](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/9) | Report §4 |
+| Testing and documentation | Soha | Everyone | [B-06](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/8), [CORE-06](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/14), [APP-02c](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/22) | T1–T8 |
 
 ## Repository structure
 

@@ -1,6 +1,6 @@
 # Project plan
 
-This plan turns the CSE363 brief and our approved Milestone A proposal into work that six people can do in parallel. Every row here maps to a GitHub issue with an owner, tasks, acceptance criteria and evidence. If this file and an issue disagree, the issue is the current truth; fix this file in the same PR.
+This plan turns the CSE363 brief and our approved Milestone A proposal into work that six people can do in parallel. Every row here maps to a [GitHub issue](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues) with an owner, tasks, acceptance criteria and evidence. If this file and an issue disagree, the issue is the current truth; fix this file in the same PR.
 
 **Contents:** [Timeline](#timeline) · [Ownership](#ownership) · [Milestone B](#milestone-b--technical-checkpoint-week-13) · [Milestone C](#milestone-c--final-submission-week-14) · [Bonus](#bonus--ai-agent-and-mcp-optional) · [Dependencies](#dependencies) · [Rubric map](#rubric-map-20-marks) · [Tests and evidence](#tests-and-evidence) · [Shared AWS environment](#shared-aws-environment) · [Conventions](#conventions) · [Cadence](#cadence)
 
@@ -38,13 +38,13 @@ Milestones A and B are required checkpoints and are not graded separately. Miles
 
 | Issue | Owner | First handoff |
 |---|---|---|
-| ONBOARD | Everyone | Repo access, Git identity, tools installed, SSH public key and IP sent to Yasseen |
-| B-01 | Ahmed | Agree the data model, seed two version records, implement `POST /runs` and `GET /runs/{id}` |
-| B-02 | Yasseen | VPC diagram, routing and security group evidence, EC2 host details for deployment |
-| B-03 | Muhammed | Agree artifact version identifiers with Ahmed, verify LabRole, prove private versioned S3 |
-| B-04 | Arsany | Package the API and database, share the local startup and health-check commands |
-| B-05 | Mostafa | A repeatable status check and a register of remaining operational risks |
-| B-06 | Soha | Reproduce the demo from a fresh clone, save results, start the test matrix and contribution log |
+| [ONBOARD](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/1) | Everyone | Repo access, Git identity, tools installed, SSH public key and IP sent to Yasseen |
+| [B-01](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/3) | Ahmed | Agree the data model, seed two version records, implement `POST /runs` and `GET /runs/{id}` |
+| [B-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/4) | Yasseen | VPC diagram, routing and security group evidence, EC2 host details for deployment |
+| [B-03](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/5) | Muhammed | Agree artifact version identifiers with Ahmed, verify LabRole, prove private versioned S3 |
+| [B-04](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/6) | Arsany | Package the API and database, share the local startup and health-check commands |
+| [B-05](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/7) | Mostafa | A repeatable status check and a register of remaining operational risks |
+| [B-06](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/8) | Soha | Reproduce the demo from a fresh clone, save results, start the test matrix and contribution log |
 
 **Critical path:** B-01 and B-04 must meet early. Agree the folder layout and the start command on day one, then develop in parallel and integrate. B-02, B-03 and B-05 run independently. B-06 closes the milestone.
 
@@ -52,15 +52,15 @@ Milestones A and B are required checkpoints and are not graded separately. Miles
 
 | Issue | Owner | Summary | Requirements |
 |---|---|---|---|
-| CORE-01 | Ahmed | Deployed architecture diagram, workflow traces, three decision records, integration review | Research (3 marks) |
-| CORE-02 | Yasseen | Final VPC and EC2, systemd start at boot, one allowed and two blocked network paths | R1, R2, T6 |
-| CORE-03 | Muhammed | IAM matrix and denial test, private versioned S3, EBS at `/data`, persistence, snapshot restore | R3, R4, R5, T3–T6 |
-| CORE-04 | Arsany | Caddy + FastAPI + PostgreSQL 16 on EC2, multi-stage non-root image with a measured comparison | R6, T1–T3, T8 |
-| CORE-05 | Mostafa | Three or more CLI operations, reusable scripts, reconciliation check, failure drill, cost and cleanup | R7, R8, T7, T8 |
-| CORE-06 | Soha | Test matrix T1–T8, final README, 5–10 page report, Canvas submission, demo rehearsal | All tests, docs |
-| APP-00 | Muhammed | Users, member and lead roles, bearer-token authentication | R3 (app level) |
-| APP-01 | Muhammed, Arsany | Workflow 1: pending → committed uploads, history, 15-minute download link, restore | R5, T4 |
-| APP-02 | Ahmed, Mostafa, Soha | Workflow 2: runs on committed versions, leaderboard per dataset version, lead-only release | T1 |
+| [CORE-01](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/9) | Ahmed | Deployed architecture diagram, workflow traces, three decision records, integration review | Research (3 marks) |
+| [CORE-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/10) | Yasseen | Final VPC and EC2, systemd start at boot, one allowed and two blocked network paths | R1, R2, T6 |
+| [CORE-03](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/11) | Muhammed | IAM matrix and denial test, private versioned S3, EBS at `/data`, persistence, snapshot restore | R3, R4, R5, T3–T6 |
+| [CORE-04](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/12) | Arsany | Caddy + FastAPI + PostgreSQL 16 on EC2, multi-stage non-root image with a measured comparison | R6, T1–T3, T8 |
+| [CORE-05](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/13) | Mostafa | Three or more CLI operations, reusable scripts, reconciliation check, failure drill, cost and cleanup | R7, R8, T7, T8 |
+| [CORE-06](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/14) | Soha | Test matrix T1–T8, final README, 5–10 page report, Canvas submission, demo rehearsal | All tests, docs |
+| [APP-00](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/15) | Muhammed | Users, member and lead roles, bearer-token authentication | R3 (app level) |
+| [APP-01](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/16) | Muhammed, Arsany | Workflow 1: pending → committed uploads, history, 15-minute download link, restore | R5, T4 |
+| [APP-02](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/19) | Ahmed, Mostafa, Soha | Workflow 2: runs on committed versions, leaderboard per dataset version, lead-only release | T1 |
 
 APP-01 and APP-02 are tracked as parent issues with one sub-issue per owner (APP-01a/b, APP-02a/b/c).
 
@@ -70,12 +70,12 @@ Starts only after the core works on EC2 and the instructor has approved it, as s
 
 | Issue | Owner | Part | Marks it serves |
 |---|---|---|---|
-| BONUS-01a | Ahmed | In-app agent that discovers tools from the MCP server and chains calls | Agent behaviour (2) |
-| BONUS-01b | Mostafa | Typed, documented MCP tools over the application API, with call logging | MCP design (3) |
-| BONUS-01c | Muhammed | Per-user token scoping, input validation, 401 on missing or invalid tokens, lead-only promotion | Security (2) |
-| BONUS-01d | Yasseen | Public DNS, HTTPS on 443, restricted SSH, reachability after lab restarts | MCP deployment (3) |
-| BONUS-01e | Arsany | MCP container behind Caddy at `/mcp`, verified from Claude and Codex | Portability (2) |
-| BONUS-01f | Soha | Bonus README section, updated diagram, demo video | Docs and video (1) |
+| [BONUS-01a](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/24) | Ahmed | In-app agent that discovers tools from the MCP server and chains calls | Agent behaviour (2) |
+| [BONUS-01b](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/25) | Mostafa | Typed, documented MCP tools over the application API, with call logging | MCP design (3) |
+| [BONUS-01c](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/26) | Muhammed | Per-user token scoping, input validation, 401 on missing or invalid tokens, lead-only promotion | Security (2) |
+| [BONUS-01d](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/27) | Yasseen | Public DNS, HTTPS on 443, restricted SSH, reachability after lab restarts | MCP deployment (3) |
+| [BONUS-01e](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/28) | Arsany | MCP container behind Caddy at `/mcp`, verified from Claude and Codex | Portability (2) |
+| [BONUS-01f](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/29) | Soha | Bonus README section, updated diagram, demo video | Docs and video (1) |
 
 ## Dependencies
 

@@ -4,7 +4,7 @@ The brief requires an individual contribution log (member, task, date, commit or
 
 | Member | Task | Date | Commit or evidence link |
 |---|---|---|---|
-| | | | |
+| Yasseen Ahmed ElSayed | Repository setup: structure, README, project plan, templates and the 29-issue backlog | 2026-12-17 | [44b7ac7](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/commit/44b7ac7) · [issues](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues) |
 
 ## Summary by member
 
