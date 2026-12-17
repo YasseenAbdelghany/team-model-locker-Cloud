@@ -26,7 +26,7 @@ def client():
     global _client
     if _client is None:
         _client = boto3.client(
-            "s3", region_name=config.AWS_REGION,
+            "s3", region_name=config.AWS_REGION, endpoint_url=config.S3_ENDPOINT_URL,
             config=Config(signature_version="s3v4", retries={"max_attempts": 3, "mode": "standard"},
                           request_checksum_calculation="when_required",
                           response_checksum_validation="when_required"))

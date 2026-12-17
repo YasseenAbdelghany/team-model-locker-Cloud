@@ -1,0 +1,20 @@
+# Team Model Locker reverse proxy (CORE-04, #12).
+# SITE_ADDRESS comes from .env: "localhost" locally (Caddy's own local CA, use curl -k),
+# the instance's DNS name on EC2 (for example 54-161-56-181.sslip.io) for an automatic public certificate.
+{
+	admin 127.0.0.1:2019
+}
+
+{$SITE_ADDRESS} {
+	encode gzip
+	reverse_proxy api:8000
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	log {
+		output stdout
+		format console
+	}
+}

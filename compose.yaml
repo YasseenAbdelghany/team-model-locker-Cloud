@@ -1,18 +1,63 @@
-# Milestone B stack: api + db. Caddy and the internal-only backend network
-# arrive in CORE-04.
+# Team Model Locker stack (CORE-04, #12): proxy (Caddy) -> api (FastAPI) -> db (PostgreSQL 16).
+#
+# Only the proxy publishes ports. The database sits on an internal network with no route out of the host,
+# and its files live on the EBS volume on EC2 (PG_DATA_DIR=/data/postgres).
+#   Local:  cp .env.example .env && docker compose up -d --build   then  curl -k https://localhost/health
 name: team-model-locker
 
 services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and Caddy state survive recreation (avoids certificate rate limits).
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    networks: [frontend]
+
+  api:
+    build: ./app
+    image: team-model-locker-api:local
+    restart: unless-stopped
+    # Only what the API needs; DATABASE_URL is built here so it can never drift from the POSTGRES_* values.
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-}
+      PRESIGN_EXPIRY_SECONDS: ${PRESIGN_EXPIRY_SECONDS:-900}
+      SEED_LEAD_TOKEN: ${SEED_LEAD_TOKEN:-}
+      SEED_MEMBER_TOKEN: ${SEED_MEMBER_TOKEN:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      db:
+        condition: service_healthy
+    # No ports: reachable only through the proxy. Health check is defined in the Dockerfile.
+    networks: [frontend, backend]
+
   db:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      # PG_DATA_DIR is a volume name locally (pgdata) and the EBS path on EC2
-      # (/data/postgres, a subdirectory because the mount root has lost+found).
+      # A named volume locally (pgdata); the EBS path on EC2 (/data/postgres, a subdirectory because the
+      # mount root contains lost+found).
       - ${PG_DATA_DIR:-pgdata}:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
@@ -20,30 +65,17 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    networks: [tml]
-    # No ports: the database is reachable only from other containers.
-
-  api:
-    build: ./app
-    restart: unless-stopped
-    env_file: .env
-    depends_on:
-      db:
-        condition: service_healthy
-    ports:
-      - "127.0.0.1:8000:8000"
-    healthcheck:
-      # Slim images have no curl, so use Python.
-      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status == 200 else 1)"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 15s
-    networks: [tml]
+    # No ports, and only the internal backend network.
+    networks: [backend]
 
 networks:
-  tml:
-    name: tml-net
+  frontend:
+    name: tml-frontend
+  backend:
+    name: tml-backend
+    internal: true
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
