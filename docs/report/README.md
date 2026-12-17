@@ -6,14 +6,14 @@ About **5–10 pages**, excluding the cover, references and appendices. Each lea
 
 | Section | Expected content (from the brief) | Draft by | Pages | Status |
 |---|---|---|---|---|
-| Cover | Title, team, members and IDs, course, date, repository link | Soha | — | ⬜ |
-| [1 · Introduction](01-introduction.md) | Problem, users, scope, functional requirements | Ahmed | 0.5–1 | 🟡 draft |
-| [2 · Architecture](02-architecture.md) | Diagram, data flow, AWS services, network and security rationale | Ahmed, Yasseen | 1–1.5 | 🟡 draft, Yasseen to check |
-| 3 · Implementation | EC2 and VPC · IAM, EBS and S3 · Docker · AWS CLI, each with evidence | Yasseen · Muhammed · Arsany · Mostafa | 2.5–3 | ⬜ |
-| [4 · Research and trade-offs](04-research.md) | Three decisions with alternatives, criteria, sources and the measurement | Ahmed (Arsany for the measurement) | 1.5–2 | 🟡 draft |
-| 5 · Verification and recovery | T1–T8 results, measured numbers, limitations, incident and recovery evidence | Soha, Muhammed, Mostafa | 1–1.5 | ⬜ |
-| 6 · Cost, reflection and conclusion | Estimate, cleanup plan, lessons learned, future work | Mostafa, everyone | 0.5–1 | ⬜ |
-| Appendices | Contribution log, commands, extra figures, references, AI-assistance declaration | Soha | — | ⬜ |
+| [Cover](00-cover.md) | Title, team, members and IDs, course, date, repository link | Soha | — | ✅ |
+| [1 · Introduction](01-introduction.md) | Problem, users, scope, functional requirements | Ahmed | 0.5–1 | ✅ |
+| [2 · Architecture](02-architecture.md) | Diagram, data flow, AWS services, network and security rationale | Ahmed, Yasseen | 1–1.5 | ✅ |
+| [3 · Implementation](03-implementation.md) | EC2 and VPC · IAM, EBS and S3 · Docker · AWS CLI, each with evidence | Yasseen · Muhammed · Arsany · Mostafa | 2.5–3 | ✅ |
+| [4 · Research and trade-offs](04-research.md) | Three decisions with alternatives, criteria, sources and the measurement | Ahmed (Arsany for the measurement) | 1.5–2 | ✅ |
+| [5 · Verification and recovery](05-verification.md) | T1–T8 results, measured numbers, limitations, incident and recovery evidence | Soha, Muhammed, Mostafa | 1–1.5 | ✅ |
+| [6 · Cost, reflection and conclusion](06-cost-conclusion.md) | Estimate, cleanup plan, lessons learned, future work | Mostafa, everyone | 0.5–1 | ✅ |
+| [Appendices](07-appendices.md) | Contribution log, commands, extra figures, references, AI-assistance declaration | Soha | — | 🟡 contribution rows and AI tool names to fill |
 
 ## Writing rules
 
@@ -21,3 +21,5 @@ About **5–10 pages**, excluding the cover, references and appendices. Each lea
 - Label numbers as measured, estimated or opinion, as the brief asks.
 - Cite official documentation for technical claims.
 - The **AI-assistance declaration** lists every tool used, for what, and how the output was verified. It includes the AI-assisted repository setup, plan and issue backlog.
+
+**Full report in one file:** [report.md](report.md), assembled from the section files.
