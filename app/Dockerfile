@@ -12,7 +12,8 @@ ENV PATH="/opt/venv/bin:$PATH"
 
 # requirements first so this layer is cached until they change
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+# pip is not needed at runtime, so drop the venv's copy from what gets shipped
+RUN pip install -r requirements.txt && pip uninstall -y pip
 
 # ---- runtime: only the virtualenv and the source ----
 FROM python:3.12-slim-bookworm AS runtime

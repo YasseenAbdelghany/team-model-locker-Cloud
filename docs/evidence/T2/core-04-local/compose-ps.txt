@@ -1,0 +1,4 @@
+NAME                        IMAGE                   COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+team-model-locker-api-1     team-model-locker-api   "uvicorn locker.main…"   api       17 seconds ago   Up 10 seconds (healthy)   8000/tcp
+team-model-locker-db-1      postgres:16-alpine      "docker-entrypoint.s…"   db        17 seconds ago   Up 16 seconds (healthy)   5432/tcp
+team-model-locker-proxy-1   caddy:2.8-alpine        "caddy run --config …"   proxy     17 seconds ago   Up 4 seconds              0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp
