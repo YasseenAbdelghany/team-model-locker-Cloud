@@ -1,6 +1,6 @@
 # API and data contract
 
-> **Status: v1.0 · 2026-12-17.** Owner: Ahmed (B-01). Implemented by `db/init/001_schema.sql` and `app/src/locker/`. Identifiers to be confirmed by Muhammed (B-03) and the artifact lifecycle by Arsany (APP-01b) in a comment on #3. From now on, change this file first and the code second, in the same PR.
+> **Status: v1.2 · 2026-12-17** (v1.0 frozen for B-01; see the change log). Owner: Ahmed (B-01). Implemented by `db/init/001_schema.sql` and `app/src/locker/`. Identifiers to be confirmed by Muhammed (B-03) and the artifact lifecycle by Arsany (APP-01b) in a comment on #3. From now on, change this file first and the code second, in the same PR.
 
 This contract is what lets four people write code at the same time: Ahmed (runs), Arsany (artifact records), Muhammed (storage and auth) and Mostafa (leaderboard and releases).
 
@@ -231,6 +231,6 @@ Every setting comes from environment variables. `.env.example` (Arsany, B-04) li
 | Version | Date | Change | By |
 |---|---|---|---|
 | 0.1 | 2026-12-17 | Initial draft from the Milestone A proposal | Project setup |
-| 1.1 | 2026-12-17 | APP-02a: `/runs` requires a bearer token and sets `created_by`; `GET /runs` paging; metric rules enforced with 422; 422 bodies no longer echo the rejected input; indexes in `db/init/003_runs_indexes.sql`; trace query in `db/queries/trace.sql` | Ahmed |
 | 1.0 | 2026-12-17 | Frozen for B-01: run responses include each version's `s3_version_id` (traceability); metric name and value rules; `sha256` format check; `created_by` on runs is nullable until APP-00 lands | Ahmed |
-| 1.1 | 2026-12-17 | Authentication section, upload protocol; implemented APP-00, APP-01a/b, APP-02b | Yasseen |
+| 1.1 | 2026-12-17 | APP-02a: `/runs` requires a bearer token and sets `created_by`; `GET /runs` paging; metric rules enforced with 422; 422 bodies no longer echo the rejected input; indexes in `db/init/003_runs_indexes.sql`; trace query in `db/queries/trace.sql` | Ahmed |
+| 1.2 | 2026-12-17 | Authentication section, upload protocol; implemented APP-00, APP-01a/b, APP-02b | Yasseen |

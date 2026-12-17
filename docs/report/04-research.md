@@ -14,12 +14,26 @@ We compared one EC2 in the public subnet with an unpublished database container,
 
 ## 4.3 Image build design (ADR-003) · the measurement
 
-We built this repository's API twice, on the same machine, three runs each (*measured*):
+We measured in two rounds on the same 4 vCPU machine, three runs each, with the build cache pruned before each cold build (*measured*).
 
-| | Single-stage `python:3.12`, root | Multi-stage `python:3.12-slim`, uid 10001 |
+The first round compared the full `python:3.12` image built with `COPY . .` against a multi-stage image on `python:3.12-slim`:
+- Image size went from 1.71 GB to 250 MB.
+- A rebuild after a code-only change went from 11.6 s to 0.47 s.
+
+The second round compared the team's two real Dockerfiles, both on slim Debian:
+
+| | `app/Dockerfile.single-stage`, root | `app/Dockerfile` (multi-stage), uid 10001 |
 |---|---|---|
-| Image size | 1.71 GB | 250 MB |
-| Cold build (mean) | 32.7 s | 14.9 s |
-| Rebuild after a code-only change (mean) | 11.6 s | 0.47 s |
+| Image size | 316 MB | 300 MB |
+| Cold build (mean) | 17.0 s | 18.5 s |
+| Rebuild after a code-only change (mean) | 0.34 s | 0.35 s |
 
-Method: base images pre-pulled, build cache pruned before each cold build, a one-line comment appended for the code-only rebuild; raw output and both Dockerfiles in `docs/decisions/measurements/`. The multi-stage image is 6.8 times smaller, which matters because a fresh instance pulls it again after a lab reset, and it never runs as root. Alpine was rejected without building because the dependencies ship glibc (manylinux) wheels. The comparison was repeated like for like on the deployment host (t3.small) with the repository's slim single-stage baseline and the final Dockerfile: **204 MB → 194 MB**, root → uid 10001, cold build 15.4 s → 18.1 s (*measured*, [docker-build.md](../decisions/measurements/docker-build.md)). Most of the size gain above comes from the slim base and a narrow build context; multi-stage then removes packaging tools and root from the runtime image.
+Together the rounds show where the gains come from:
+- **The slim base** gives almost all of the size gain. This matters because a fresh instance pulls the image again after every lab reset.
+- **Copying `requirements.txt` before the code** gives almost all of the rebuild gain.
+- **The multi-stage, non-root step** adds security: no root process and no pip or setuptools in the final image. It saves only 5 % in size.
+
+We chose the multi-stage, non-root image for that security benefit, not for its size. Alpine was rejected without building, because the dependencies ship glibc (manylinux) wheels.
+
+Raw output and the Dockerfiles are in `docs/decisions/measurements/`. The second round was repeated like for like on the deployment host (t3.small): **204 MB → 194 MB**, root → uid 10001, cold build 15.4 s → 18.1 s (*measured*, [docker-build.md](../decisions/measurements/docker-build.md)), which confirms the same pattern.
+

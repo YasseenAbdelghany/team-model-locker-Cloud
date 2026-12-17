@@ -27,7 +27,7 @@ Reachability from the internet, blast radius, ability to install and patch witho
 
 | Criterion | A | B | C | Type |
 |---|---|---|---|---|
-| 5432 and 8000 reachable from the internet | No: no SG rule and nothing published on the host | No: private subnet, no route from the IGW | No | **measured on EC2 in T6** ⏳ (`scripts/` network tests, CORE-02) |
+| 5432 and 8000 reachable from the internet | No: from outside the VPC, 22 (source not in the allow list), 5432 and 8000 time out (dropped by the SG); 80 and 443 reach the host | No: private subnet, no route from the IGW | No | **measured** for A on EC2 `tml-app`, 2026-12-17 ([T6 probe](../evidence/T6/2026-12-17_sg-boundary-probe_yasseen.txt), Yasseen); B and C opinion |
 | Installing Docker and pulling images | Works through the IGW | A private instance without NAT cannot `dnf install` or `docker pull`; needs a prepared AMI or image tarballs fetched from S3 through the gateway endpoint | Not needed | source (1), (2) |
 | Extra monthly cost | $0 | +1 instance ≈ $15 (t3.small) | db.t3.micro ≈ $12–15 + storage | estimated, us-east-1 list prices |
 | NAT Gateway to fix B's installs | — | ≈ $0.045/h ≈ $32/month, most of a $50 lab budget | — | estimated, source (3) |
@@ -48,6 +48,8 @@ What the private subnet adds without NAT: a place with **no route to or from the
 **A** for the course deployment: it meets "the database is never exposed" with two independent controls (no SG rule, nothing published) at zero extra cost, and keeps one instance to start after every lab reset. The private subnet is created and documented honestly as reserved, with dashed outlines on the diagram.
 
 ## Limitations
+
+- The T6 probe ran before the Compose stack was started, so 80/443 answered "refused" (host reached, nothing listening). It proves the security-group boundary; the probe should be repeated with the stack up, and from inside the VPC for the private subnet.
 
 - One instance is a single point of failure; there is no high availability.
 - If the instance were compromised, so would be the database; B or C separate them.

@@ -1,0 +1,184 @@
+# LOCAL REHEARSAL, NOT T1: API from main @ 89e2198 under uvicorn, PostgreSQL 16, S3 simulated by moto server (versioned bucket).
+# T1 itself must be run against the EC2 endpoint with real S3 (see README.md in this folder). Tokens are local throw-away values.
+$ TML_URL=http://localhost:8077 TML_TOKEN=<member token> python docs/evidence/T1/t1_workflow.py
+# T1 workflow against http://localhost:8077 at 2026-12-17T22:16:17Z. Synthetic data only.
+
+$ GET /health
+HTTP 200 {"status":"ok"}
+
+$ POST /artifact-versions (dataset t1-reviews/reviews.csv, 78 bytes)
+HTTP 201
+{
+  "id": "269c783c-9137-45a4-b25a-7a805b4590f0",
+  "artifact_id": "179826b2-3835-4a22-9244-34480e42d0b2",
+  "artifact": "t1-reviews",
+  "kind": "dataset",
+  "version": 1,
+  "filename": "reviews.csv",
+  "s3_key": "artifacts/dataset/179826b2-3835-4a22-9244-34480e42d0b2/reviews.csv",
+  "s3_version_id": null,
+  "size_bytes": 78,
+  "sha256": "d2724cd1cb1c210e771b60464c0b7b0a13638b68353604bbf044508a4b060bd4",
+  "status": "pending",
+  "failure_reason": null,
+  "restored_from_version_id": null,
+  "created_by": "member-demo",
+  "created_at": "2026-12-17T22:16:18.006349Z",
+  "committed_at": null,
+  "upload_url": "http://127.0.0.1:5055/tml-artifacts-local/artifacts/dataset/179826b2-3835-4a22-9244-34480e42d0b2/reviews.csv?<signature removed>",
+  "expires_in": 900
+}
+
+$ PUT <presigned upload_url>
+HTTP 200  x-amz-version-id: 714f3436-a11a-440e-ba1f-cece7df3f92c
+
+$ POST /artifact-versions/269c783c-9137-45a4-b25a-7a805b4590f0/commit
+HTTP 200
+{
+  "id": "269c783c-9137-45a4-b25a-7a805b4590f0",
+  "artifact_id": "179826b2-3835-4a22-9244-34480e42d0b2",
+  "artifact": "t1-reviews",
+  "kind": "dataset",
+  "version": 1,
+  "filename": "reviews.csv",
+  "s3_key": "artifacts/dataset/179826b2-3835-4a22-9244-34480e42d0b2/reviews.csv",
+  "s3_version_id": "714f3436-a11a-440e-ba1f-cece7df3f92c",
+  "size_bytes": 78,
+  "sha256": "d2724cd1cb1c210e771b60464c0b7b0a13638b68353604bbf044508a4b060bd4",
+  "status": "committed",
+  "failure_reason": null,
+  "restored_from_version_id": null,
+  "created_by": "member-demo",
+  "created_at": "2026-12-17T22:16:18.006349Z",
+  "committed_at": "2026-12-17T22:16:18.085583Z"
+}
+
+$ POST /artifact-versions (checkpoint t1-model/model.bin, 554 bytes)
+HTTP 201
+{
+  "id": "1f0145f6-06d7-490c-a41d-f2a8fc770c7d",
+  "artifact_id": "6baa8faf-30e2-4065-9c83-7592b7d12900",
+  "artifact": "t1-model",
+  "kind": "checkpoint",
+  "version": 1,
+  "filename": "model.bin",
+  "s3_key": "artifacts/checkpoint/6baa8faf-30e2-4065-9c83-7592b7d12900/model.bin",
+  "s3_version_id": null,
+  "size_bytes": 554,
+  "sha256": "20e2f78afb8bd0ab32c5c4721c09d5372c3e8cdbd0b6c4a189a0fc0e5ce6aa55",
+  "status": "pending",
+  "failure_reason": null,
+  "restored_from_version_id": null,
+  "created_by": "member-demo",
+  "created_at": "2026-12-17T22:16:18.105644Z",
+  "committed_at": null,
+  "upload_url": "http://127.0.0.1:5055/tml-artifacts-local/artifacts/checkpoint/6baa8faf-30e2-4065-9c83-7592b7d12900/model.bin?<signature removed>",
+  "expires_in": 900
+}
+
+$ PUT <presigned upload_url>
+HTTP 200  x-amz-version-id: 30bda561-9560-4fae-9a1a-b8577669fbd1
+
+$ POST /artifact-versions/1f0145f6-06d7-490c-a41d-f2a8fc770c7d/commit
+HTTP 200
+{
+  "id": "1f0145f6-06d7-490c-a41d-f2a8fc770c7d",
+  "artifact_id": "6baa8faf-30e2-4065-9c83-7592b7d12900",
+  "artifact": "t1-model",
+  "kind": "checkpoint",
+  "version": 1,
+  "filename": "model.bin",
+  "s3_key": "artifacts/checkpoint/6baa8faf-30e2-4065-9c83-7592b7d12900/model.bin",
+  "s3_version_id": "30bda561-9560-4fae-9a1a-b8577669fbd1",
+  "size_bytes": 554,
+  "sha256": "20e2f78afb8bd0ab32c5c4721c09d5372c3e8cdbd0b6c4a189a0fc0e5ce6aa55",
+  "status": "committed",
+  "failure_reason": null,
+  "restored_from_version_id": null,
+  "created_by": "member-demo",
+  "created_at": "2026-12-17T22:16:18.105644Z",
+  "committed_at": "2026-12-17T22:16:18.115850Z"
+}
+
+$ POST /runs
+HTTP 201
+{
+  "id": "dd8088db-1a10-42d5-9fea-046c2eaf9aae",
+  "name": "t1-2026-12-17T22:16:17Z",
+  "dataset_version": {
+    "id": "269c783c-9137-45a4-b25a-7a805b4590f0",
+    "artifact": "t1-reviews",
+    "version": 1,
+    "s3_version_id": "714f3436-a11a-440e-ba1f-cece7df3f92c"
+  },
+  "checkpoint_version": {
+    "id": "1f0145f6-06d7-490c-a41d-f2a8fc770c7d",
+    "artifact": "t1-model",
+    "version": 1,
+    "s3_version_id": "30bda561-9560-4fae-9a1a-b8577669fbd1"
+  },
+  "metrics": {
+    "f1": 0.91,
+    "accuracy": 0.93
+  },
+  "created_by": "member-demo",
+  "created_at": "2026-12-17T22:16:18.130002Z"
+}
+
+$ GET /runs/dd8088db-1a10-42d5-9fea-046c2eaf9aae
+HTTP 200
+{
+  "id": "dd8088db-1a10-42d5-9fea-046c2eaf9aae",
+  "name": "t1-2026-12-17T22:16:17Z",
+  "dataset_version": {
+    "id": "269c783c-9137-45a4-b25a-7a805b4590f0",
+    "artifact": "t1-reviews",
+    "version": 1,
+    "s3_version_id": "714f3436-a11a-440e-ba1f-cece7df3f92c"
+  },
+  "checkpoint_version": {
+    "id": "1f0145f6-06d7-490c-a41d-f2a8fc770c7d",
+    "artifact": "t1-model",
+    "version": 1,
+    "s3_version_id": "30bda561-9560-4fae-9a1a-b8577669fbd1"
+  },
+  "metrics": {
+    "f1": 0.91,
+    "accuracy": 0.93
+  },
+  "created_by": "member-demo",
+  "created_at": "2026-12-17T22:16:18.130002Z"
+}
+
+RUN_ID=dd8088db-1a10-42d5-9fea-046c2eaf9aae
+
+$ psql -x -v run_id="'dd8088db-1a10-42d5-9fea-046c2eaf9aae'" -v release_id=NULL -f db/queries/trace.sql
+-[ RECORD 1 ]------------+--------------------------------------------------------------------
+run_id                   | dd8088db-1a10-42d5-9fea-046c2eaf9aae
+release_id               | 
+run_name                 | t1-2026-12-17T22:16:17Z
+metric_name              | accuracy
+value                    | 0.93
+dataset                  | t1-reviews
+dataset_version          | 1
+dataset_s3_key           | artifacts/dataset/179826b2-3835-4a22-9244-34480e42d0b2/reviews.csv
+dataset_s3_version_id    | 714f3436-a11a-440e-ba1f-cece7df3f92c
+checkpoint               | t1-model
+checkpoint_version       | 1
+checkpoint_s3_key        | artifacts/checkpoint/6baa8faf-30e2-4065-9c83-7592b7d12900/model.bin
+checkpoint_s3_version_id | 30bda561-9560-4fae-9a1a-b8577669fbd1
+-[ RECORD 2 ]------------+--------------------------------------------------------------------
+run_id                   | dd8088db-1a10-42d5-9fea-046c2eaf9aae
+release_id               | 
+run_name                 | t1-2026-12-17T22:16:17Z
+metric_name              | f1
+value                    | 0.91
+dataset                  | t1-reviews
+dataset_version          | 1
+dataset_s3_key           | artifacts/dataset/179826b2-3835-4a22-9244-34480e42d0b2/reviews.csv
+dataset_s3_version_id    | 714f3436-a11a-440e-ba1f-cece7df3f92c
+checkpoint               | t1-model
+checkpoint_version       | 1
+checkpoint_s3_key        | artifacts/checkpoint/6baa8faf-30e2-4065-9c83-7592b7d12900/model.bin
+checkpoint_s3_version_id | 30bda561-9560-4fae-9a1a-b8577669fbd1
+

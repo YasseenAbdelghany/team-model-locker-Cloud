@@ -36,6 +36,7 @@ Supporting checks: 55 automated API tests pass against PostgreSQL 16 and moto S3
 | Result | ✅ |
 | Date | 2026-12-17 |
 | Evidence | [e2e-workflows-on-ec2](../evidence/T1/2026-12-17_e2e-workflows-on-ec2_yasseen.png) · [probe and certificate](../evidence/T6/2026-12-17_sg-probe-after-deploy_yasseen.txt) |
+| Trace check | Optional repeat that also traces the run to S3: [`t1_workflow.py`](../evidence/T1/t1_workflow.py) with a member token, then `db/queries/trace.sql` and `aws s3api list-object-versions` ([steps](../evidence/T1/README.md)); local rehearsal with S3 simulated by moto: [output](../evidence/T1/2026-12-17_local-rehearsal_ahmed.txt) |
 
 ### T2 · Container cooperation
 
