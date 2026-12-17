@@ -58,12 +58,33 @@ def sql(database):
         yield conn
 
 
+MEMBER_TOKEN = "test-member-token"   # test-only values, never used outside this throw-away database
+LEAD_TOKEN = "test-lead-token"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def users(database):
+    from locker.auth import hash_token
+    with psycopg.connect(database, autocommit=True) as conn:
+        for name, role, token in [("member-demo", "member", MEMBER_TOKEN), ("lead-demo", "lead", LEAD_TOKEN)]:
+            conn.execute("INSERT INTO users (username, role, token_hash) VALUES (%s, %s, %s)",
+                         (name, role, hash_token(token)))
+
+
 @pytest.fixture
-def client(database):
+def anon(database):
+    """Client without a token."""
     from fastapi.testclient import TestClient
     from locker.main import app
     with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture
+def client(anon):
+    """Client authenticated as member-demo."""
+    anon.headers["Authorization"] = f"Bearer {MEMBER_TOKEN}"
+    yield anon
 
 
 def add_version(conn, kind: str, status: str, name: str | None = None) -> str:
