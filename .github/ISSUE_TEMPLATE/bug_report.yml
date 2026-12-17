@@ -1,0 +1,46 @@
+name: Bug or incident
+description: Something is broken locally or on EC2
+title: "fix: <what is broken>"
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Local Docker Compose
+        - EC2 deployment
+        - AWS resource (VPC, IAM, EBS, S3)
+        - Scripts
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or command output
+      description: Remove tokens, passwords and presigned URL signatures first.
+      render: shell
+  - type: textarea
+    id: diagnosis
+    attributes:
+      label: Diagnosis and fix (fill in when solved)
+      description: Real incidents are good T8 evidence; copy the outcome into the runbook.

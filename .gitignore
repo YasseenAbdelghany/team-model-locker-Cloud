@@ -221,3 +221,37 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ------------------------------------------------------------------
+# Team Model Locker
+# ------------------------------------------------------------------
+
+# Secrets and credentials: never commit (see CONTRIBUTING.md §6)
+.env.*
+!.env.example
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+.aws/
+credentials
+
+# Local data and model files: artifacts belong in S3, not in Git
+/data/
+/.data/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.h5
+*.onnx
+
+# Evidence logs must stay committable despite the *.log rule above
+!docs/evidence/**/*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

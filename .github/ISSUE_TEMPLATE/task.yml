@@ -1,0 +1,59 @@
+name: Task
+description: A unit of work with one owner, acceptance criteria and the evidence it produces
+title: "<ID> · <short description>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use one issue per owner. Link the milestone, add the requirement label (`R1 · EC2` … `R8 · Ops & cost`) and assign yourself.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What exists or works when this is done, and why it matters.
+    validations:
+      required: true
+  - type: dropdown
+    id: requirements
+    attributes:
+      label: Requirements covered
+      multiple: true
+      options:
+        - R1 · EC2
+        - R2 · VPC
+        - R3 · IAM
+        - R4 · EBS
+        - R5 · S3
+        - R6 · Docker
+        - R7 · AWS CLI
+        - R8 · Ops & cost
+        - Research
+        - Testing and documentation
+        - Bonus
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Depends on / unblocks
+      placeholder: "Depends on #12 · Unblocks #15"
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable results someone else can check.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence to capture
+      placeholder: "docs/evidence/T3/<date>_<what>_<member>.txt"
