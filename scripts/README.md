@@ -7,6 +7,7 @@
 | `status.sh` | Instance state, public IP, status checks, attached volumes, bucket versioning | EC2, EBS, S3 | B-05 |
 | `reconcile-s3-db.sh` | Report-only check: S3 object versions without a committed record, and committed records whose S3 version is missing | S3, PostgreSQL | CORE-05 |
 | `snapshot-data-volume.sh` | Tagged snapshot of the data volume, waits until completed | EBS | CORE-05 |
+| `demo/upload_artifact.py` | Workflow 1 demo client (Arsany): uploads one file through a presigned URL and commits the exact S3 version | Application API, S3 | APP-01b |
 
 ## Conventions every script follows
 
