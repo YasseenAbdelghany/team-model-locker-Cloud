@@ -33,123 +33,59 @@ You build the **ground everything runs on**: a custom VPC with a public and a pr
 ### Kickoff
 - [ ] Confirm the deployment account is yours. Collect every member's public key (`.pub`) and IP (`curl -s https://checkip.amazonaws.com`).
 
-### Block A: network + EC2 ([#4](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/4))
+### Block A: network + EC2 ([#4](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues/4)) · about 30 minutes
 
-Start the Learner Lab, open **CloudShell** (or Git Bash with the credentials from *AWS Details*), and run the steps below. Save them as `infra/network/create-network.sh` in your PR, because they **are** the documentation of what you built.
+Everything is scripted in the repo, so the scripts are also the documentation of what you built.
 
+**1. Open CloudShell** (AWS console → the CloudShell icon at the top, region `us-east-1`). Your lab credentials are already configured there. Check first: `aws sts get-caller-identity` must show `assumed-role/voclabs/…`. Do **not** run these scripts in the Learner Lab terminal: its AWS CLI answers as `assumed-role/runserver`, the lab platform's own server, not our account.
+
+**2. Build the network** with [create-network.sh](../../infra/network/create-network.sh):
 ```bash
-#!/usr/bin/env bash
-# Creates the Team Model Locker VPC, subnets, routes, IGW, S3 endpoint and security group.
-set -euo pipefail
-REGION=us-east-1; AZ=us-east-1a
-T='{Key=Project,Value=team-model-locker},{Key=Owner,Value=Yasseen}'
-tag() { echo "ResourceType=$1,Tags=[{Key=Name,Value=$2},$T]"; }
+git clone https://github.com/YasseenAbdelghany/team-model-locker-Cloud.git
+cd team-model-locker-Cloud
+bash infra/network/create-network.sh | tee ~/create-network.txt
+```
+It creates the VPC, both subnets, the IGW, both route tables, the S3 endpoint and `tml-web-sg` (443 and 80 only), and saves every ID to `~/tml-ids.env`. CloudShell keeps its home folder between sessions.
 
-VPC=$(aws ec2 create-vpc --region $REGION --cidr-block 10.20.0.0/16 \
-  --tag-specifications "$(tag vpc tml-vpc)" --query Vpc.VpcId --output text)
-aws ec2 modify-vpc-attribute --vpc-id "$VPC" --enable-dns-hostnames '{"Value":true}'
+**3. Open SSH for each member** with [allow-ssh.sh](../../infra/network/allow-ssh.sh), using the IPs from the kickoff:
+```bash
+bash infra/network/allow-ssh.sh <your-ip> Yasseen
+bash infra/network/allow-ssh.sh <ahmed-ip> Ahmed       # repeat for every member
+```
+**Never** add rules for `5432` or `8000`.
 
-PUB=$(aws ec2 create-subnet --vpc-id "$VPC" --cidr-block 10.20.1.0/24 --availability-zone $AZ \
-  --tag-specifications "$(tag subnet tml-public-1a)" --query Subnet.SubnetId --output text)
-aws ec2 modify-subnet-attribute --subnet-id "$PUB" --map-public-ip-on-launch
-PRIV=$(aws ec2 create-subnet --vpc-id "$VPC" --cidr-block 10.20.2.0/24 --availability-zone $AZ \
-  --tag-specifications "$(tag subnet tml-private-1a)" --query Subnet.SubnetId --output text)
+**4. Launch the EC2 host** with [launch-instance.sh](../../infra/ec2/launch-instance.sh):
+```bash
+bash infra/ec2/launch-instance.sh | tee ~/launch-instance.txt
+```
+It launches a t3.small with Amazon Linux 2023, IMDSv2 required, LabInstanceProfile and a 16 GiB gp3 root. At first boot, [user-data.sh](../../infra/ec2/user-data.sh) installs Docker, Git, Compose v5.8.1 and buildx v0.39.1, with checksums verified.
 
-IGW=$(aws ec2 create-internet-gateway --tag-specifications "$(tag internet-gateway tml-igw)" \
-  --query InternetGateway.InternetGatewayId --output text)
-aws ec2 attach-internet-gateway --internet-gateway-id "$IGW" --vpc-id "$VPC"
+**5. Connect** after about 3 minutes, when the bootstrap has finished:
 
-PUB_RT=$(aws ec2 create-route-table --vpc-id "$VPC" --tag-specifications "$(tag route-table tml-public-rt)" \
-  --query RouteTable.RouteTableId --output text)
-aws ec2 create-route --route-table-id "$PUB_RT" --destination-cidr-block 0.0.0.0/0 --gateway-id "$IGW"
-aws ec2 associate-route-table --route-table-id "$PUB_RT" --subnet-id "$PUB"
+| From | How |
+|---|---|
+| Learner Lab terminal (beside the lab instructions) | `ssh -i ~/.ssh/labsuser.pem ec2-user@<ip>` (the key is already there) |
+| Your Windows laptop | AWS Details → **Download PEM**, then in PowerShell: `icacls labsuser.pem /inheritance:r /grant:r "$($env:USERNAME):(R)"` and `ssh -i labsuser.pem ec2-user@<ip>` |
+| Browser only | EC2 console → the instance → **Connect → Session Manager** (works because LabRole is attached) |
 
-PRIV_RT=$(aws ec2 create-route-table --vpc-id "$VPC" --tag-specifications "$(tag route-table tml-private-rt)" \
-  --query RouteTable.RouteTableId --output text)
-aws ec2 associate-route-table --route-table-id "$PRIV_RT" --subnet-id "$PRIV"   # local route only, no IGW
+Check: `docker compose version && docker buildx version && docker run --rm hello-world`
 
-aws ec2 create-vpc-endpoint --vpc-id "$VPC" --vpc-endpoint-type Gateway \
-  --service-name com.amazonaws.$REGION.s3 --route-table-ids "$PUB_RT" "$PRIV_RT" \
-  --tag-specifications "$(tag vpc-endpoint tml-s3-endpoint)"
+**6. Give the team access:** append each member's public key as one line to `/home/ec2-user/.ssh/authorized_keys`, then post the public IP and instance ID in the team chat.
 
-SG=$(aws ec2 create-security-group --group-name tml-web-sg --description "Team Model Locker web tier" \
-  --vpc-id "$VPC" --tag-specifications "$(tag security-group tml-web-sg)" --query GroupId --output text)
-aws ec2 authorize-security-group-ingress --group-id "$SG" --ip-permissions \
-  'IpProtocol=tcp,FromPort=443,ToPort=443,IpRanges=[{CidrIp=0.0.0.0/0,Description=HTTPS}]' \
-  'IpProtocol=tcp,FromPort=80,ToPort=80,IpRanges=[{CidrIp=0.0.0.0/0,Description=Cert-validation-and-redirect}]'
-echo "VPC=$VPC PUB=$PUB PRIV=$PRIV IGW=$IGW PUB_RT=$PUB_RT PRIV_RT=$PRIV_RT SG=$SG"
+**7. Evidence** for `docs/evidence/milestone-b/`. Run this in CloudShell, then use *Actions → Download file* to copy the files into the repo:
+```bash
+source ~/tml-ids.env
+aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
+  --query 'RouteTables[].{name:Tags[?Key==`Name`]|[0].Value,routes:Routes[].[DestinationCidrBlock,GatewayId]}' \
+  --output json | tee ~/route-tables.txt
+aws ec2 describe-security-groups --group-ids $SG --output table | tee ~/security-group.txt
+aws ec2 describe-instances --instance-ids $INSTANCE_ID \
+  --query 'Reservations[].Instances[].{id:InstanceId,type:InstanceType,az:Placement.AvailabilityZone,ip:PublicIpAddress,imds:MetadataOptions.HttpTokens,profile:IamInstanceProfile.Arn}' \
+  --output table | tee ~/instance.txt
 ```
 
-- [ ] Add SSH for **each** member's `/32` (repeat per person):
-  ```bash
-  aws ec2 authorize-security-group-ingress --group-id "$SG" --ip-permissions \
-    'IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=<IP>/32,Description=Yasseen}]'
-  ```
-  **Never** add rules for `5432` or `8000`.
-
-- [ ] Write `infra/ec2/user-data.sh` (runs once at first boot):
-  ```bash
-  #!/bin/bash
-  set -euxo pipefail
-  dnf -y update
-  dnf -y install docker git
-  systemctl enable --now docker
-  usermod -aG docker ec2-user
-  # Compose v2 plugin is not in the AL2023 repo: pin a release from github.com/docker/compose/releases
-  COMPOSE=v2.X.Y
-  mkdir -p /usr/local/lib/docker/cli-plugins
-  curl -fsSL "https://github.com/docker/compose/releases/download/${COMPOSE}/docker-compose-linux-x86_64" \
-    -o /usr/local/lib/docker/cli-plugins/docker-compose
-  chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
-  mkdir -p /opt/team-model-locker && chown ec2-user:ec2-user /opt/team-model-locker
-  ```
-  If `docker compose build` later says it needs **buildx**, install the pinned `buildx-vX.Y.Z.linux-amd64` from github.com/docker/buildx/releases into the same folder as `docker-buildx`.
-
-- [ ] Launch the instance:
-  ```bash
-  AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
-    --query Parameter.Value --output text)
-  aws ec2 run-instances --image-id "$AMI" --instance-type t3.small --key-name vockey \
-    --subnet-id "$PUB" --security-group-ids "$SG" \
-    --iam-instance-profile Name=LabInstanceProfile \
-    --metadata-options HttpTokens=required,HttpEndpoint=enabled \
-    --block-device-mappings 'DeviceName=/dev/xvda,Ebs={VolumeSize=16,VolumeType=gp3}' \
-    --user-data file://infra/ec2/user-data.sh \
-    --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=tml-app},$T]"
-  ```
-- [ ] SSH in (`ssh -i labsuser.pem ec2-user@<ip>`), check `docker run --rm hello-world` and `docker compose version`.
-- [ ] Append every teammate's public key to `/home/ec2-user/.ssh/authorized_keys`.
-- [ ] **Post in the team chat:** public IP, instance ID, "SSH is open for you".
-- [ ] Save evidence to `docs/evidence/milestone-b/` (use `| tee`):
-  ```bash
-  aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
-    --query 'RouteTables[].{name:Tags[?Key==`Name`]|[0].Value,routes:Routes[].[DestinationCidrBlock,GatewayId]}' --output json
-  aws ec2 describe-security-groups --group-ids $SG --output table
-  aws ec2 describe-instances --filters Name=tag:Project,Values=team-model-locker \
-    --query 'Reservations[].Instances[].{id:InstanceId,type:InstanceType,az:Placement.AvailabilityZone,ip:PublicIpAddress,imds:MetadataOptions.HttpTokens,profile:IamInstanceProfile.Arn}' --output table
-  ```
-
 ### Block B: start-at-boot, DNS, docs
-- [ ] `infra/ec2/model-locker.service`, installed to `/etc/systemd/system/` and enabled with `sudo systemctl enable model-locker`:
-  ```ini
-  [Unit]
-  Description=Team Model Locker Compose stack
-  Requires=docker.service
-  After=docker.service network-online.target
-  Wants=network-online.target
-  RequiresMountsFor=/data
-
-  [Service]
-  Type=oneshot
-  RemainAfterExit=yes
-  WorkingDirectory=/opt/team-model-locker
-  ExecStart=/usr/bin/docker compose up -d
-  ExecStop=/usr/bin/docker compose down
-  TimeoutStartSec=0
-
-  [Install]
-  WantedBy=multi-user.target
-  ```
+- [ ] Once Arsany's stack is on the instance, install [model-locker.service](../../infra/ec2/model-locker.service) (the install commands are in its header). The lab starts stopped instances again at the next session; this unit brings the stack back with them.
 - [ ] **DNS name for HTTPS.** Fastest: `<ip-with-dashes>.sslip.io` (for example `3-91-10-20.sslip.io`, no signup; it changes when the IP changes). For a name that stays fixed, use a free dynamic-DNS name and update its IP after each restart. Give the name to Arsany for `SITE_ADDRESS`.
 - [ ] `docs/infrastructure/network.md`: a CIDR table, both route tables, the traffic path (user → IGW → EC2 :443 → Caddy → api → db), and every security group rule with its reason.
 - [ ] `docs/infrastructure/ec2.md`: AMI ID, why t3.small (2 GiB for Caddy + API + PostgreSQL and image builds), region, AZ, IMDSv2, bootstrap, and a table that logs the **public IP after every restart**.

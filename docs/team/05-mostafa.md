@@ -116,7 +116,12 @@ aws ec2 describe-volumes --filters Name=attachment.instance-id,Values="$IID" \
   ```
   Prove it works: upload one file directly with `aws s3 cp` (bypassing the API) and show it reported as an orphan. Exit `2` when anything is found.
 - [ ] **T8 failure drill** with Arsany and Soha: write down scenario, detection, diagnosis, recovery, recheck and the **measured recovery time** in the test matrix.
-- [ ] Monitoring evidence: console status checks (or CloudWatch `CPUUtilization` if the lab allows), `docker stats --no-stream`, `docker compose ps`, logs.
+- [ ] Monitoring evidence. CloudWatch is on our Learner Lab's allowed list, so capture real metrics, plus console status checks, `docker stats --no-stream`, `docker compose ps` and logs:
+  ```bash
+  aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization \
+    --dimensions Name=InstanceId,Value=$IID --period 300 --statistics Average \
+    --start-time $(date -u -d '-1 hour' +%FT%TZ) --end-time $(date -u +%FT%TZ) --output table
+  ```
 - [ ] **Cleanup test:** delete Muhammed's `tml-restore-test` volume and one test snapshot using your checklist commands; save the output. Complete [cleanup-checklist.md](../operations/cleanup-checklist.md).
 - [ ] **Cost:** update [cost-estimate.md](../operations/cost-estimate.md) with the hours actually used, both EBS volumes, snapshots, S3 including old versions, and public IPv4; write down the lab credit before and after.
 - [ ] Write report §6 (cost, cleanup, lessons learned) and one paragraph on a CLI **advantage** (repeatable, reviewable in Git) and **limitation** (less discoverable, output parsing) vs the console.

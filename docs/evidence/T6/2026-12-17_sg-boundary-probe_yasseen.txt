@@ -1,0 +1,8 @@
+# Source: operator laptop (public IP 154.180.x.x, NOT in the SSH allow list) · target tml-app i-0823d6268542e125a
+$ python infra/network/probe-ports.py 54.161.56.181
+# Security group probe of 54.161.56.181 from outside the VPC, 2026-12-17 17:14:31 UTC, 6 s timeout
+   22/tcp  SSH (blocked unless this source is in the team /32 list)   -> TIMEOUT (dropped by the security group)  [6.0s]
+ 5432/tcp  PostgreSQL (must always be blocked)                        -> TIMEOUT (dropped by the security group)  [6.0s]
+ 8000/tcp  API port directly (must always be blocked)                 -> TIMEOUT (dropped by the security group)  [6.0s]
+   80/tcp  HTTP (allowed by the security group)                       -> REFUSED (reached the host, nothing listening)  [2.7s]
+  443/tcp  HTTPS (allowed by the security group)                      -> REFUSED (reached the host, nothing listening)  [2.7s]
