@@ -118,3 +118,74 @@ python mcp/check_tools.py https://<domain>/mcp sentiment-reviews
 ```
 The [MCP Inspector](https://github.com/modelcontextprotocol/inspector) works too: transport "Streamable HTTP",
 URL `https://<domain>/mcp`, header `Authorization: Bearer <token>`.
+
+## Container and proxy (BONUS-01e #28)
+
+`mcp/Dockerfile` follows `app/Dockerfile`: pinned `python:3.12.15-slim-bookworm`, a virtualenv built in a builder
+stage, uid 10001, code owned by root, and a health check on `http://localhost:8001/healthz` (the only path that needs
+no token). `compose.bonus.yaml` adds the service on top of `compose.yaml`:
+
+| Setting | Value | Why |
+|---|---|---|
+| ports | none | reachable only through Caddy |
+| networks | `frontend` only | reaches `api:8000`; no route to `db` on the internal `backend` network |
+| `restart` | `unless-stopped` | same as the core services |
+| hardening | `read_only`, `tmpfs /tmp`, `cap_drop: ALL`, `no-new-privileges` | nothing to write, nothing to escalate |
+| environment | `MCP_*` from `.env` | no secrets: callers bring their own token |
+
+The same compose file swaps Caddy's config for `proxy/Caddyfile.bonus`, which adds one route in front of the core one:
+```
+handle /mcp* {
+	reverse_proxy mcp:8001 {
+		flush_interval -1      # stream Streamable HTTP responses straight through
+	}
+}
+handle {
+	reverse_proxy api:8000
+}
+```
+Caddy redacts the `Authorization` header in its access log by default, so tokens never reach the proxy log either.
+
+```bash
+docker compose -f compose.yaml -f compose.bonus.yaml up -d --build
+docker compose -f compose.yaml -f compose.bonus.yaml ps          # mcp healthy, no published port
+curl -sk -o /dev/null -w '%{http_code}\n' -X POST https://localhost/mcp   # 401
+```
+On EC2, put `COMPOSE_FILE=compose.yaml:compose.bonus.yaml` in `.env` so every `docker compose` command (and the
+systemd unit) includes the bonus service.
+
+## Connect a client
+
+Use your **own** token. For the demo, connect with the member token (read-only) and show the lead promotion through
+the agent. The public URL is `https://<domain>/mcp`; see `docs/operations/runbook.md` for how the domain is kept current.
+
+### Claude (custom connector)
+
+1. Check from your laptop that `curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<domain>/mcp` prints `401`.
+   Claude connects from Anthropic's cloud, so the URL must be public HTTPS on 443 with a valid certificate.
+2. In Claude, open **Customize → Connectors** (`https://claude.ai/customize/connectors`), choose **Add → Add custom
+   connector**, name it `Team Model Locker`, enter the URL and click **Continue**.
+3. For the sign-in, choose **API key** (or open **Advanced → Request headers**), send it in the `authorization` header,
+   and enter the value `Bearer <your token>`. Claude stores it and never shows it again.
+4. Click **Add**, turn the connector on in a chat and ask, for example: *"Using Team Model Locker, what is the best f1
+   run on the latest sentiment-reviews version?"* Claude shows each tool call and asks before `promote_release`.
+
+Notes: the Free plan allows one custom connector; on Team/Enterprise only an Owner can add one, and then every
+member shares that header, so use a member (read-only) token there. If the domain changes (a new sslip.io name after a
+lab restart), edit the connector URL. Anthropic's steps: <https://claude.com/docs/connectors/custom/add-unlisted>.
+
+### Codex
+
+Keep the token in an environment variable only:
+```bash
+export TML_MCP_TOKEN='<your token>'          # PowerShell: $env:TML_MCP_TOKEN = '<your token>'
+```
+`~/.codex/config.toml` (outside the repository):
+```toml
+[mcp_servers.team_model_locker]
+url = "https://<domain>/mcp"
+bearer_token_env_var = "TML_MCP_TOKEN"
+```
+Start Codex, run `/mcp` to see `team_model_locker` and its five tools, then ask the same question as above. Codex
+needs its own sign-in, so check access early; if it is not available, get the TA's approval for another MCP client
+(e.g. the MCP Inspector or our agent in `agent/`) **before** recording the demo.

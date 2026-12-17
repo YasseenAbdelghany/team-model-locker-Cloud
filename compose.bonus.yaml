@@ -1,0 +1,32 @@
+# Bonus override (BONUS-01e #28): adds the MCP server behind the same Caddy proxy. Bonus branches only.
+#
+#   docker compose -f compose.yaml -f compose.bonus.yaml up -d --build
+#
+# The mcp service publishes no port and is only on the frontend network: it reaches the API (api:8000),
+# Caddy reaches it (mcp:8001), and it has no route to the database on the internal backend network.
+services:
+  mcp:
+    build: ./mcp
+    image: team-model-locker-mcp:local
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://api:8000
+      MCP_METRICS: ${MCP_METRICS:-f1,accuracy,precision,recall,auc,loss}
+      MCP_AUTH_CACHE_SECONDS: ${MCP_AUTH_CACHE_SECONDS:-30}
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend]
+
+  proxy:
+    volumes:
+      # Same target path as compose.yaml, so this file replaces the core Caddyfile for the bonus stack only.
+      - ./proxy/Caddyfile.bonus:/etc/caddy/Caddyfile:ro
+    depends_on:
+      mcp:
+        condition: service_healthy
