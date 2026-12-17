@@ -24,6 +24,7 @@
 - [Project plan](#project-plan)
 - [Repository structure](#repository-structure)
 - [Getting started](#getting-started)
+- [Bonus: MCP server and AI agent](#bonus-mcp-server-and-ai-agent)
 - [How we work](#how-we-work)
 - [Security and data policy](#security-and-data-policy)
 - [Cost](#cost)
@@ -364,6 +365,92 @@ The [operations runbook](docs/operations/runbook.md) lists the session routine, 
 ### Teardown
 
 Follow the [cleanup checklist](docs/operations/cleanup-checklist.md) in order (instance, volumes, snapshots, bucket versions, endpoint, security group, IGW, subnets, VPC) and finish with the tag query that must return nothing.
+
+## Bonus: MCP server and AI agent
+
+> Optional bonus (BONUS-01, #23–#29). Exists only on the bonus branches; nothing here is merged into `main`, and the
+> core works without it. Owners: agent Ahmed (#24), tools Mostafa (#25), auth Muhammed (#26), DNS/HTTPS Yasseen
+> (#27), container/proxy Arsany (#28), docs/demo Soha (#29).
+
+![MCP server and agent](docs/architecture/architecture-bonus.png)
+
+A separate `mcp` container exposes five typed tools over **Streamable HTTP** at `https://<domain>/mcp`, behind the
+same Caddy on 443. Every tool calls the application API with the **caller's own token**; the MCP server has no
+database credentials and no route to the database. Auth happens in three places: ① the MCP middleware answers `401`
+unless the bearer token is valid (`GET /me`), ② the API enforces roles (`403` when a member promotes), ③ the agent asks
+before any write tool. Details: [mcp/README.md](mcp/README.md), [agent/README.md](agent/README.md).
+
+| Tool | Kind | What it does |
+|---|---|---|
+| `whoami` | read | username and role of this token |
+| `list_dataset_versions(dataset_name)` | read | every version of a dataset, plus the latest committed one |
+| `rank_runs(dataset_version_id, metric="f1", limit=5)` | read | runs on exactly one dataset version, best first |
+| `get_run(run_id)` | read | one run with its metrics and exact versions |
+| `promote_release(run_id, note)` | **write**, lead only | makes the run's checkpoint version the release |
+
+**Prerequisites.** The core deployment works (`https://<domain>/health` → 200); Docker Compose v2; Python 3.12 for
+the agent and the checks; for Claude, a claude.ai account; for Codex, a Codex sign-in (or a TA-approved alternative).
+
+**Environment variables** (`.env`, never committed; placeholders in `.env.example`):
+
+| Variable | Where | Meaning |
+|---|---|---|
+| `COMPOSE_FILE=compose.yaml:compose.bonus.yaml` | server `.env` | every `docker compose` command and the systemd unit include `mcp` |
+| `MCP_METRICS`, `MCP_AUTH_CACHE_SECONDS`, `MCP_ALLOWED_HOSTS` | server `.env` | metric allow-list, token cache (30 s), optional Host allow-list |
+| `DUCKDNS_DOMAIN`, `DUCKDNS_TOKEN` | server `.env` | optional stable name ([runbook](docs/operations/runbook.md#mcp-endpoint-reachability-bonus-bonus-01d-27)) |
+| `SEED_LEAD_TOKEN`, `SEED_MEMBER_TOKEN` | server `.env` | the lead and the read-only member tokens |
+| `TML_TOKEN`, `MCP_URL` | your shell | the agent's token and endpoint |
+| `LLM_API_KEY` (or `ant auth login`), `LLM_PROVIDER`, `LLM_MODEL` | your shell / local `.env` | the agent's model; the key never goes in Git, chat or the video |
+| `TML_MCP_TOKEN` | your shell | Codex's token |
+
+**Run locally.**
+```bash
+cp .env.example .env                     # SITE_ADDRESS=localhost, long random SEED_* tokens
+docker compose -f compose.yaml -f compose.bonus.yaml up -d --build
+curl -sk -o /dev/null -w '%{http_code}\n' -X POST https://localhost/mcp     # 401
+python -m pytest -q mcp/tests agent/tests                                    # no key, no AWS needed
+```
+
+**Deploy on EC2** (after the core deployment above), on the instance in `/opt/team-model-locker`:
+```bash
+git fetch && git switch feat/29-bonus-docs                          # the top of the bonus branch stack
+echo 'COMPOSE_FILE=compose.yaml:compose.bonus.yaml' >> .env
+bash infra/ec2/deploy.sh                                            # builds and starts mcp as well
+```
+From a laptop: `bash infra/network/verify-mcp-endpoint.sh <domain>` → `RESULT: MCP endpoint reachable and locked down`.
+
+**MCP URL:** `https://<SITE_ADDRESS>/mcp`, e.g. `https://54-161-56-181.sslip.io/mcp`. The sslip.io name follows the
+public IP, so it changes after a lab restart unless a DuckDNS name is used.
+
+**Tokens.** Create with `python -c "import secrets; print(secrets.token_urlsafe(32))"`, put it only in the server
+`.env`, restart `api`. Use the member token for Claude/Codex (read-only), the lead token for the promotion.
+Rotation and leaks: [mcp/README.md → Tokens](mcp/README.md#tokens).
+
+**Claude:** Customize → Connectors → Add custom connector → URL `https://<domain>/mcp` → sign-in **API key** sent in
+the `authorization` header with the value `Bearer <token>`. **Codex** (`~/.codex/config.toml`, token in the
+environment only):
+```toml
+[mcp_servers.team_model_locker]
+url = "https://<domain>/mcp"
+bearer_token_env_var = "TML_MCP_TOKEN"
+```
+Full steps: [mcp/README.md → Connect a client](mcp/README.md#connect-a-client).
+
+**Agent:** `TML_TOKEN=<lead token> python -m agent "Find the latest version of dataset sentiment-reviews, rank its
+runs by F1 and promote the winner"`.
+
+**Troubleshooting.**
+
+| Symptom | Fix |
+|---|---|
+| Wrong URL or port: connection refused / 404 | the URL is `https://<domain>/mcp` on 443, no port; a 404 means the stack runs without `compose.bonus.yaml` |
+| Certificate not issued | wait ~30 s after start; check `docker compose logs proxy`, that 80/443 are open and DNS points at the current IP |
+| `401` | header missing or not `Authorization: Bearer <token>`, or the token was rotated |
+| `403` on `promote_release` | expected for a member token; use the lead token |
+| New IP after a lab restart | the sslip.io name changed: update the Claude connector and Codex `url`, or use DuckDNS |
+| `421 Invalid Host header` | `MCP_ALLOWED_HOSTS` does not match the current name |
+
+Demo video plan: [docs/bonus/demo-checklist.md](docs/bonus/demo-checklist.md).
 
 ## How we work
 
