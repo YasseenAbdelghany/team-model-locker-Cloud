@@ -53,6 +53,7 @@ Both subnets are in `us-east-1a`, the same AZ as the EBS data volume, because a 
 | Internet Gateway | `tml-igw` | `igw-018ed32b6fda348cc` |
 | Public route table | `tml-public-rt` | `rtb-0943838244beea7ab` |
 | Private route table | `tml-private-rt` | `rtb-0bbcfe46585741592` |
+| Main route table (created by AWS with the VPC; `local` only, no subnet associated) | — | `rtb-05549039ddf892cf7` |
 | S3 gateway endpoint | `tml-s3-endpoint` | `vpce-01977121e0aac81d5` |
 | Security group | `tml-web-sg` | `sg-03910981795c96d35` |
 
@@ -111,6 +112,16 @@ SSH sources currently allowed: Yasseen (Learner Lab terminal, `34.211.x.x/32`). 
 | 6 | **Allowed**: HTTPS to the application | `curl -sS https://<domain>/health` | `200` | After the stack is deployed (CORE-04) | ⬜ |
 
 A blocked port **times out** because the security group silently drops the packet. A port the security group allows but nothing listens on is **refused** immediately by the host. Raw output: [docs/evidence/T6/2026-12-17_sg-boundary-probe_yasseen.txt](../evidence/T6/2026-12-17_sg-boundary-probe_yasseen.txt).
+
+## Console evidence (2026-12-17)
+
+| What it shows | File |
+|---|---|
+| VPC resource map: 2 subnets in us-east-1a, public and private route tables, IGW and S3 endpoint | [vpc-resource-map](../evidence/milestone-b/2026-12-17_vpc-resource-map_yasseen.png) |
+| Security group inbound rules: 443 and 80 from anywhere, 22 from one `/32`, nothing for 5432 or 8000 | [security-group-rules](../evidence/milestone-b/2026-12-17_security-group-rules_yasseen.png) |
+| Instance: t3.small, us-east-1a, `tml-public-1a`, IAM role `LabRole`, **IMDSv2 Required**, 3/3 status checks passed | [instance-details](../evidence/milestone-b/2026-12-17_instance-details_yasseen.png) |
+| SSH from the authorized source and Docker working | [ec2-ssh-docker](../evidence/milestone-b/2026-12-17_ec2-ssh-docker_yasseen.png) |
+| Host check: IMDSv1 rejected (401), LabRole identity, listening ports | [host-check](../evidence/milestone-b/2026-12-17_host-check_yasseen.webp) |
 
 ## Rebuild
 
