@@ -41,7 +41,7 @@ The model provider is configurable. On AWS we used NVIDIA's free OpenAI-compatib
 
 ## 6.5 Results on AWS (18 December 2026)
 
-Deployed with `bash infra/ec2/deploy.sh` and the bonus override; tested against the public URL `https://3-81-111-13.sslip.io/mcp`.
+Deployed with `bash infra/ec2/deploy.sh` and the bonus override; tested against the public URL `https://3-81-111-13.sslip.io/mcp`, and after a lab restart against `https://3-90-241-75.sslip.io/mcp` with no manual step on the server.
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -50,11 +50,12 @@ Deployed with `bash infra/ec2/deploy.sh` and the bonus override; tested against 
 | Auth end to end (`mcp/e2e_auth.py --promote`) | no token 401 · wrong token 401 · member reads work · invalid input rejected · member `promote_release` **403** · lead `promote_release` succeeds | item 10.4 |
 | Agent as the lead | 5 tools discovered at runtime; chain `list_dataset_versions` → `rank_runs` → `whoami` → confirmation → `promote_release`; the top-F1 run (distilbert-v2, F1 0.91) was promoted | item 10.5 |
 | Agent as a member | the same chain; the promotion was refused with 403 and the agent reported it without retrying | item 10.6 |
-| Locally, before AWS | MCP tests 15/15, agent tests 10/10 (4 against the real MCP server), auth script all checks passed | item 10.7 |
+| Claude (custom connector) | connector added with the URL and an `Authorization: Bearer` header and shown as Connected; asked for the best F1 run on the latest dataset version, Claude called `list_dataset_versions` → `whoami` → `rank_runs` → `get_run` and answered distilbert-v2, F1 0.91, checkpoint distilbert-sentiment v1, as `member-demo` with read tools only | items 10.7, 10.8 |
+| Locally, before AWS | MCP tests 15/15, agent tests 10/10 (4 against the real MCP server), auth script all checks passed | item 10.9 |
 
 ## 6.6 Portability
 
-The same URL and the same `Authorization: Bearer <token>` header work for every client. **Claude:** a custom connector with the URL `https://<domain>/mcp` and the header set in its authentication settings. **Codex:** an entry in `~/.codex/config.toml` that reads the token from an environment variable, never from the file:
+The same URL and the same `Authorization: Bearer <token>` header work for every client. **Claude** (demonstrated, items 10.7 and 10.8): a custom connector with the URL `https://<domain>/mcp` and the header set in its authentication settings; after the lab restart the domain was `3-90-241-75.sslip.io`, the bonus came back on its own with the stack, and Claude answered a multi-step question through four tool calls. **Codex:** an entry in `~/.codex/config.toml` that reads the token from an environment variable, never from the file:
 
 ```toml
 [mcp_servers.team_model_locker]

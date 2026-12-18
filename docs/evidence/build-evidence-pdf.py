@@ -155,6 +155,15 @@ SECTIONS = [
    "The same task with the member token: the agent completes the reads, the server refuses promote_release with 403, and the agent "
    "reports the refusal and the winning run instead of retrying or working around it.",
    E + "bonus/2026-12-18_agent-member-refused-403_yasseen.png"),
+  ("Claude: custom connector connected", "Bonus · portability: the same remote server works from Claude",
+   "Team Model Locker added in Claude as a custom connector with the URL https://3-90-241-75.sslip.io/mcp and an "
+   "Authorization: Bearer header (the member token). Claude reports it as Connected and able to send data to that host only.",
+   E + "bonus/2026-12-18_claude-connector-connected_yasseen.png"),
+  ("Claude: a multi-step question answered through the tools", "Bonus · portability · tool calls visible · per-user scope",
+   "Left: the expanded tool calls, list_dataset_versions (request and response), whoami, rank_runs on dataset version 1111…, "
+   "get_run 36b37d65…. Right: the answer, distilbert-v2 with F1 0.91 on checkpoint distilbert-sentiment v1, signed in as "
+   "member-demo with the member role, and nothing changed (read tools only).",
+   E + "bonus/2026-12-18_claude-tool-calls-and-answer_yasseen.png"),
   ("Local verification before the AWS run", "Bonus · automated tests",
    "PostgreSQL 16, the API and the MCP server run locally: tool schemas listed, auth checks passed, MCP tests 15/15 and agent tests 10/10, "
    "4 of them against the real MCP server.", E + "bonus/local-verification.txt"),

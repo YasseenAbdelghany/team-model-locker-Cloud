@@ -19,6 +19,6 @@ Faculty of Computer Science & Engineering, Alamein International University
 
 **Core deployment tested on:** 17–18 December 2026 (T1–T8) · **Bonus (MCP server and agent) tested on:** 18 December 2026
 
-**Addresses used:** `https://54-161-56-181.sslip.io`, `https://100-30-214-72.sslip.io`, `https://3-81-111-13.sslip.io` (the Learner Lab assigns a new public IP each session)
+**Addresses used:** `https://54-161-56-181.sslip.io`, `https://100-30-214-72.sslip.io`, `https://3-81-111-13.sslip.io`, `https://3-90-241-75.sslip.io` (the Learner Lab assigns a new public IP each session)
 
 **This document:** Part I is the technical report; Part II is the evidence pack, every screenshot and command output with what it proves.
