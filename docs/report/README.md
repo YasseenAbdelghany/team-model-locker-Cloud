@@ -25,4 +25,4 @@ About **5–10 pages**, excluding the cover, references and appendices. Each lea
 
 **Full report in one file:** [report.md](report.md), assembled from the section files by `build-pdf.py`.
 
-**The document handed in:** [docs/Team-Model-Locker-Final-Report.pdf](../Team-Model-Locker-Final-Report.pdf), Part I this report and Part II the evidence pack, built with `python docs/build-final-report.py`.
+**The document handed in:** [docs/Team-Model-Locker-Final-Report-v2.pdf](../Team-Model-Locker-Final-Report-v2.pdf), built with `python docs/build-final-report.py --bonus-appendix`: the bonus moves to Appendix G so the main body stays within 5–10 pages. The full version, with the bonus as section 6, is [docs/Team-Model-Locker-Final-Report.pdf](../Team-Model-Locker-Final-Report.pdf) (`python docs/build-final-report.py`), kept as the record of the work.
