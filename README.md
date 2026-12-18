@@ -13,6 +13,8 @@
 
 **Final report (one document for submission):** [docs/Team-Model-Locker-Final-Report.pdf](docs/Team-Model-Locker-Final-Report.pdf): Part I the technical report, Part II the evidence pack with every screenshot and what it proves, including the bonus.
 
+**Before a live demo or the discussion:** follow [docs/operations/live-demo-setup.md](docs/operations/live-demo-setup.md) and run `bash scripts/demo/preflight.sh` on the instance.
+
 ---
 
 ## Contents
