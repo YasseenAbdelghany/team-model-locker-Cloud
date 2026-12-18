@@ -31,7 +31,7 @@ The second round compared the team's two real Dockerfiles, both on slim Debian:
 Together the rounds show where the gains come from:
 - **The slim base** gives almost all of the size gain. This matters because a fresh instance pulls the image again after every lab reset.
 - **Copying `requirements.txt` before the code** gives almost all of the rebuild gain.
-- **The multi-stage, non-root step** adds security: no root process and no pip or setuptools in the final image. It saves only 5 % in size.
+- **The multi-stage, non-root step** adds security: no root process and no pip or setuptools in the app's virtualenv (the base image keeps its own pip). It saves only 5 % in size.
 
 We chose the multi-stage, non-root image for that security benefit, not for its size. Alpine was rejected without building, because the dependencies ship glibc (manylinux) wheels.
 
