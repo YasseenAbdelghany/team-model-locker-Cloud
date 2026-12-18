@@ -343,6 +343,8 @@ bash infra/ec2/deploy.sh                     # .env with random secrets, build, 
 
 `deploy.sh` prints the address: `https://<public-ip-with-dashes>.sslip.io`. Caddy obtains a Let's Encrypt certificate for it automatically. After every lab restart the instance gets a new IP and `model-locker.service` points Caddy at the new name before starting the stack.
 
+On a fresh deployment, run `sudo systemctl start model-locker` once after `deploy.sh`. `deploy.sh` only enables the unit, and systemd runs its `ExecStop` (`docker compose down`) only for a unit that was started. Otherwise Docker restarts the old containers itself at the next boot, possibly before `/data` is mounted, and PostgreSQL starts on an empty directory while `/health` still answers 200 ([rehearsal on a simulated host](docs/evidence/T3/2026-12-17_reboot-scenarios-fake-host_arsany.txt)). If data is missing after a reboot: check `findmnt /data`, then `docker compose up -d --force-recreate db api`.
+
 ### Testing
 
 ```bash
@@ -356,7 +358,7 @@ cd /opt/team-model-locker && set -a && . ./.env && set +a
 BASE_URL=https://$SITE_ADDRESS MEMBER_TOKEN=$SEED_MEMBER_TOKEN LEAD_TOKEN=$SEED_LEAD_TOKEN bash tests/smoke/workflows.sh
 ```
 
-Operations checks: `bash scripts/status.sh` (AWS resources) and `bash scripts/reconcile-s3-db.sh` (S3 vs database, report only). Backup and restore: `bash infra/storage/snapshot-restore-test.sh`. Results of T1–T8 with evidence: [docs/testing/test-matrix.md](docs/testing/test-matrix.md).
+Container checks on the Docker host: `bash tests/smoke/stack.sh` (T2; `--recreate` adds T3, `--drill` the T8 drill with a measured recovery time). Operations checks: `bash scripts/status.sh` (AWS resources) and `bash scripts/reconcile-s3-db.sh` (S3 vs database, report only). Backup and restore: `bash infra/storage/snapshot-restore-test.sh`. Results of T1–T8 with evidence: [docs/testing/test-matrix.md](docs/testing/test-matrix.md).
 
 ### Troubleshooting
 
