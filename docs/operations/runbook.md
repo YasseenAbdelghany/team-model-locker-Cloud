@@ -67,7 +67,7 @@ bash /opt/team-model-locker/infra/ec2/deploy.sh     # pulls main, rebuilds, wait
 
 ## MCP endpoint reachability (bonus, BONUS-01d #27)
 
-Bonus branches only. The MCP server is published by the same Caddy on the same name and port as the API:
+Bonus only, with `compose.bonus.yaml`. The MCP server is published by the same Caddy on the same name and port as the API:
 `https://<SITE_ADDRESS>/mcp`. Nothing new is opened in the security group.
 
 **DNS.** Default: `refresh-site-address.sh` sets `SITE_ADDRESS=<ip-with-dashes>.sslip.io` at every start, which

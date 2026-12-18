@@ -27,6 +27,9 @@ export TML_TOKEN=<your app bearer token>       # the agent acts as you
 export LLM_API_KEY=<key>                       # or `ant auth login` once on your machine, then leave it unset
 # ... or any OpenAI-compatible endpoint, e.g. a free tier or a local Ollama:
 #   export LLM_PROVIDER=openai_compat LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=<model>
+#   NVIDIA API catalog (free endpoints, key from build.nvidia.com, read with `read -s LLM_API_KEY`):
+#   export LLM_PROVIDER=openai_compat LLM_BASE_URL=https://integrate.api.nvidia.com/v1 LLM_MODEL=<model id from its page>
+#   The model must support tool calling.
 python -m agent "Find the latest version of dataset sentiment-reviews, rank its runs by F1 and promote the winner"
 ```
 

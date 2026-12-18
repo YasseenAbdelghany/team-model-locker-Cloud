@@ -1,6 +1,6 @@
 # Bonus demo video checklist (BONUS-01f #29)
 
-Bonus branches only. Record against the **deployed** endpoint `https://<domain>/mcp`. Keep it under the length the
+Record against the **deployed** endpoint `https://<domain>/mcp`. Keep it under the length the
 teaching team set, and show each owner explaining their part.
 
 ## Before recording

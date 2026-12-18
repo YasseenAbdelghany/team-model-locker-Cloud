@@ -1,4 +1,4 @@
-"""Editable source of docs/architecture/architecture-bonus.png (BONUS-01f #29). Bonus branches only.
+"""Editable source of docs/architecture/architecture-bonus.png (BONUS-01f #29).
 
     pip install diagrams==0.24.4   # also needs Graphviz
     cd docs/architecture && python architecture-bonus.py

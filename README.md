@@ -368,8 +368,8 @@ Follow the [cleanup checklist](docs/operations/cleanup-checklist.md) in order (i
 
 ## Bonus: MCP server and AI agent
 
-> Optional bonus (BONUS-01, #23–#29). Exists only on the bonus branches; nothing here is merged into `main`, and the
-> core works without it. Owners: agent Ahmed (#24), tools Mostafa (#25), auth Muhammed (#26), DNS/HTTPS Yasseen
+> Optional bonus (BONUS-01, #23–#29). It runs only when `compose.bonus.yaml` is added, so the core stack is
+> unchanged without it. Owners: agent Ahmed (#24), tools Mostafa (#25), auth Muhammed (#26), DNS/HTTPS Yasseen
 > (#27), container/proxy Arsany (#28), docs/demo Soha (#29).
 
 ![MCP server and agent](docs/architecture/architecture-bonus.png)
@@ -413,8 +413,9 @@ python -m pytest -q mcp/tests agent/tests                                    # n
 
 **Deploy on EC2** (after the core deployment above), on the instance in `/opt/team-model-locker`:
 ```bash
-git fetch && git switch feat/29-bonus-docs                          # the top of the bonus branch stack
+git pull --ff-only
 echo 'COMPOSE_FILE=compose.yaml:compose.bonus.yaml' >> .env
+sed -i '/^MCP_ALLOWED_HOSTS=/d' .env; echo 'MCP_ALLOWED_HOSTS=pending' >> .env   # refresh-site-address.sh sets the name
 bash infra/ec2/deploy.sh                                            # builds and starts mcp as well
 ```
 From a laptop: `bash infra/network/verify-mcp-endpoint.sh <domain>` → `RESULT: MCP endpoint reachable and locked down`.

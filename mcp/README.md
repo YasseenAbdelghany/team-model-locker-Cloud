@@ -1,7 +1,6 @@
 # mcp/ · MCP server (bonus)
 
-> Optional bonus work (BONUS-01, #23). Lives on the bonus branches only and is never merged into `main` before the
-> core is graded.
+> Optional bonus work (BONUS-01, #23). Started only with `compose.bonus.yaml`; the core stack runs without it.
 
 **Owners:** Mostafa (tools, BONUS-01b #25), Muhammed (authentication, BONUS-01c #26), Arsany (container and proxy, BONUS-01e #28)
 
