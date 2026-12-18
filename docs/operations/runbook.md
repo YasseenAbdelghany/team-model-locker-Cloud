@@ -4,6 +4,8 @@
 
 Everything here was run on the deployment on 2026-12-17. Commands run in **CloudShell** (AWS side) or in **Session Manager** on `tml-app` after `sudo su - ec2-user` (host side).
 
+**Before a live demo or the discussion:** [live-demo-setup.md](live-demo-setup.md), with the one-command check `bash scripts/demo/preflight.sh`.
+
 ## Start of a lab session
 
 | # | Step | Where | Command | Expected |

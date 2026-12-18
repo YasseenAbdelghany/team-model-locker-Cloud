@@ -58,3 +58,16 @@ Generative-AI tools were used during this project, as the brief allows when decl
 | Used for | Drafting the repository structure, issue backlog and team plan; drafting and reviewing code, scripts, tests and documentation |
 | How the output was verified | Every code change was run: 60 automated API tests, 25 MCP and agent tests against PostgreSQL and an S3 emulator, an end-to-end script against the real deployment (29/29 checks), and all eight tests T1–T8 executed on AWS by the team with the evidence in this repository. Every AWS command was run by a team member in the Learner Lab, and every document was reviewed against the deployed system. |
 | Responsibility | The team reviewed, ran and is accountable for all submitted work and can explain every part of it in the oral defence. |
+
+## F · Live demonstration setup
+
+The Learner Lab assigns a new public IP every session, so the same short procedure runs before every live demonstration ([live-demo-setup.md](../operations/live-demo-setup.md)):
+
+| Step | Where | What |
+|---|---|---|
+| 1 | Learner Lab, EC2 console | Start Lab, start `tml-app`, wait for 2/2 status checks; the stack, the bonus and the new `sslip.io` name start by themselves |
+| 2 | Instance (Session Manager) | `bash scripts/demo/preflight.sh`: volume, start-at-boot unit, containers, `/health`, `401` on `/mcp`, host allow-list and demo data; prints today's URLs |
+| 3 | Laptop | point Codex's `url` at today's domain and reopen it; remove and re-add the Claude connector with the new URL (the token stays in an environment variable and the connector header) |
+| 4 | Instance | load the LLM key with `read -s` and copy the agent into the `mcp` container |
+| 5 | Demo | end-to-end script (29 checks), `401` without a token, the agent as lead and as member, the same question from Claude and Codex |
+| 6 | After | stop the instance; rotate any token that was shown |
