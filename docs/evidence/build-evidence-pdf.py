@@ -6,13 +6,12 @@ Usage (Windows, with Microsoft Edge):  python docs/evidence/build-evidence-pdf.p
 import html
 import pathlib
 import subprocess
-import sys
 from io import BytesIO
 
 from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
 
-REPO = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[2]).resolve()
+REPO = pathlib.Path(__file__).resolve().parents[2]
 OUT = REPO / "docs/evidence/Team-Model-Locker-Evidence.pdf"
 WORK = REPO / ".e2e" / "evidence-build"   # scratch output, ignored by Git
 WORK.mkdir(parents=True, exist_ok=True)
@@ -131,6 +130,35 @@ SECTIONS = [
    "The same end-to-end script against the API with a local PostgreSQL and an S3 emulator: 29/29 passed, so the AWS run "
    "could only fail for infrastructure reasons.", E + "tests/2026-12-17_e2e-workflows-local_yasseen.txt"),
  ]),
+ ("10 · Bonus: MCP server and AI agent", "A token-protected MCP server at /mcp and an agent that discovers its tools, deployed on the same EC2 stack and tested against the public HTTPS URL.", [
+  ("Bonus stack deployed on EC2", "Bonus · MCP server deployed remotely as a container behind the HTTPS proxy",
+   "deploy.sh with compose.bonus.yaml builds the mcp image (multi-stage, uid 10001) and starts db, api, mcp and proxy. All are "
+   "healthy, only the proxy publishes ports (80, 443), and the site address is this session's 3-81-111-13.sslip.io.",
+   E + "bonus/2026-12-18_bonus-stack-deployed-ec2_yasseen.png"),
+  ("Boot-order fix and host allow-list", "R4 · data safety at boot · bonus security",
+   "deploy.sh after the fix: model-locker.service is enabled and active, docker.service now waits for the EBS volume "
+   "(RequiresMountsFor=/data), and MCP_ALLOWED_HOSTS follows the current domain automatically.",
+   E + "bonus/2026-12-18_boot-order-fix-and-mcp-hosts_yasseen.png"),
+  ("Outside-in checks of the MCP endpoint", "Bonus · remote HTTPS on port 443 · 401 without a valid token · internal ports closed",
+   "From a laptop on the internet: /health 200, POST /mcp without a token or with a wrong one returns 401 with "
+   "WWW-Authenticate: Bearer, the Let's Encrypt certificate verifies, and 5432, 8000 and 8001 get no answer.",
+   E + "bonus/2026-12-18_mcp-endpoint-outside-checks_yasseen.txt"),
+  ("Authentication end to end against the public URL", "Bonus · token authentication · per-user scope · server-side validation",
+   "Three runs added on the latest dataset version through the API, then mcp/e2e_auth.py --promote against https://3-81-111-13.sslip.io/mcp: "
+   "no token 401, wrong token 401, member reads work, invalid input rejected, member promote_release 403, lead promote_release succeeds.",
+   E + "bonus/2026-12-18_mcp-auth-e2e-public-url_yasseen.png"),
+  ("Agent as the lead: runtime discovery, chained calls, confirmed write", "Bonus · real tool-calling loop · tools discovered from the MCP server · multi-step task",
+   "python -m agent with the lead token and NVIDIA's free endpoint (nemotron-3.5-super-vl-120b-a12b): 5 tools discovered at start-up, "
+   "list_dataset_versions -> rank_runs -> whoami, a [y/N] confirmation before the write, then promote_release pins the top-F1 run's checkpoint.",
+   E + "bonus/2026-12-18_agent-lead-promotes-nvidia_yasseen.png"),
+  ("Agent as a member: promotion refused", "Bonus · per-user data protection through the agent",
+   "The same task with the member token: the agent completes the reads, the server refuses promote_release with 403, and the agent "
+   "reports the refusal and the winning run instead of retrying or working around it.",
+   E + "bonus/2026-12-18_agent-member-refused-403_yasseen.png"),
+  ("Local verification before the AWS run", "Bonus · automated tests",
+   "PostgreSQL 16, the API and the MCP server run locally: tool schemas listed, auth checks passed, MCP tests 15/15 and agent tests 10/10, "
+   "4 of them against the real MCP server.", E + "bonus/local-verification.txt"),
+ ]),
 ]
 
 CSS = """
@@ -154,45 +182,59 @@ table { border-collapse: collapse; } th, td { border: 1px solid #c9d1e0; padding
 .toc td:first-child { font-weight:600; color:#0b3d91; }
 """
 
-cover = """<div class="cover"><h1>Team Model Locker</h1><h2>Evidence pack · CSE363 Cloud Computing · Milestone C</h2>
+COVER = """<div class="cover"><h1>{title}</h1><h2>{subtitle}</h2>
 <p>Every screenshot and command output from the deployment, in one document. Each item starts with
 <b>what it shows</b> and the <span style="background:#0b6e4f;color:#fff;padding:0 2mm;border-radius:2mm;font-size:9pt">requirement / test it proves</span>.</p>
 <table class="toc"><tr><th>Section</th><th>Covers</th></tr>{rows}</table>
-<p style="font-size:9pt;color:#555">Deployment: tml-app (i-0823d6268542e125a, t3.small, us-east-1a) · tested 17–18 December 2026<br>
+<p style="font-size:9pt;color:#555">Deployment: tml-app (i-0823d6268542e125a, t3.small, us-east-1a) · core tested 17–18 December 2026 · bonus tested 18 December 2026<br>
 Repository: https://github.com/YasseenAbdelghany/team-model-locker-Cloud · personal data and secrets removed from every image</p></div>"""
-rows = "".join(f"<tr><td>{html.escape(t)}</td><td>{html.escape(i)}</td></tr>" for t, i, _ in SECTIONS)
-out = [cover.replace("{rows}", rows)]
-for title, intro, items in SECTIONS:
-    out.append(f'<h1 class="section">{html.escape(title)}</h1><p class="intro">{html.escape(intro)}</p>')
-    for t, proves, what, rel in items:
-        f = REPO / rel
-        if f.suffix in (".txt", ".md"):
-            body = f"<pre>{html.escape(f.read_text(encoding='utf-8').strip())}</pre>"
-        else:
-            body = f'<img src="{f.as_uri()}">'
-        out.append(f'<div class="item"><div class="head"><div class="t">{html.escape(t)}</div>'
-                   f'<span class="p">Proves: {html.escape(proves)}</span><p class="w">{html.escape(what)}</p>'
-                   f'<div class="s">{html.escape(rel)}</div></div><div class="body">{body}</div></div>')
 
-page = f"<!doctype html><html><head><meta charset='utf-8'><title>Team Model Locker · Evidence pack</title><style>{CSS}</style></head><body>{''.join(out)}</body></html>"
-src = WORK / "evidence.html"
-src.write_text(page, encoding="utf-8")
-raw = WORK / "evidence-raw.pdf"
-subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={raw}",
-                "--virtual-time-budget=8000", src.as_uri()], check=True, capture_output=True, timeout=240)
 
-writer = PdfWriter(clone_from=str(raw))
-total = len(writer.pages)
-for i, pg in enumerate(writer.pages):
-    if i == 0:
-        continue
-    w, h = float(pg.mediabox.width), float(pg.mediabox.height)
-    buf = BytesIO(); c = canvas.Canvas(buf, pagesize=(w, h))
-    c.setFont("Helvetica", 8); c.setFillColorRGB(0.42, 0.45, 0.5)
-    c.drawString(40, 26, "Team Model Locker  |  Evidence pack  |  CSE363 Cloud Computing")
-    c.drawRightString(w - 40, 26, f"Page {i + 1} of {total}")
-    c.save(); buf.seek(0); pg.merge_page(PdfReader(buf).pages[0])
-writer.add_metadata({"/Title": "Team Model Locker - Evidence pack", "/Author": "Team Model Locker"})
-with open(OUT, "wb") as fh:
-    writer.write(fh)
-print(f"{OUT} pages={total} items={sum(len(s[2]) for s in SECTIONS)}")
+def build_html(title="Team Model Locker", subtitle="Evidence pack · CSE363 Cloud Computing · Milestone C") -> str:
+    rows = "".join(f"<tr><td>{html.escape(t)}</td><td>{html.escape(i)}</td></tr>" for t, i, _ in SECTIONS)
+    out = [COVER.format(title=html.escape(title), subtitle=html.escape(subtitle), rows=rows)]
+    for title_, intro, items in SECTIONS:
+        num = title_.split(" ")[0]
+        out.append(f'<h1 class="section">{html.escape(title_)}</h1><p class="intro">{html.escape(intro)}</p>')
+        for k, (t, proves, what, rel) in enumerate(items, 1):
+            f = REPO / rel
+            if f.suffix in (".txt", ".md"):
+                body = f"<pre>{html.escape(f.read_text(encoding='utf-8').strip())}</pre>"
+            else:
+                body = f'<img src="{f.as_uri()}">'
+            out.append(f'<div class="item"><div class="head"><div class="t">{num}.{k} · {html.escape(t)}</div>'
+                       f'<span class="p">Proves: {html.escape(proves)}</span><p class="w">{html.escape(what)}</p>'
+                       f'<div class="s">{html.escape(rel)}</div></div><div class="body">{body}</div></div>')
+    return (f"<!doctype html><html><head><meta charset='utf-8'><title>Team Model Locker · Evidence pack</title>"
+            f"<style>{CSS}</style></head><body>{''.join(out)}</body></html>")
+
+
+def print_pdf(page: str, raw: pathlib.Path) -> pathlib.Path:
+    src = raw.with_suffix(".html")
+    src.write_text(page, encoding="utf-8")
+    subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={raw}",
+                    "--virtual-time-budget=8000", src.as_uri()], check=True, capture_output=True, timeout=240)
+    return raw
+
+
+def main() -> None:
+    raw = print_pdf(build_html(), WORK / "evidence-raw.pdf")
+    writer = PdfWriter(clone_from=str(raw))
+    total = len(writer.pages)
+    for i, pg in enumerate(writer.pages):
+        if i == 0:
+            continue
+        w, h = float(pg.mediabox.width), float(pg.mediabox.height)
+        buf = BytesIO(); c = canvas.Canvas(buf, pagesize=(w, h))
+        c.setFont("Helvetica", 8); c.setFillColorRGB(0.42, 0.45, 0.5)
+        c.drawString(40, 26, "Team Model Locker  |  Evidence pack  |  CSE363 Cloud Computing")
+        c.drawRightString(w - 40, 26, f"Page {i + 1} of {total}")
+        c.save(); buf.seek(0); pg.merge_page(PdfReader(buf).pages[0])
+    writer.add_metadata({"/Title": "Team Model Locker - Evidence pack", "/Author": "Team Model Locker"})
+    with open(OUT, "wb") as fh:
+        writer.write(fh)
+    print(f"{OUT} pages={total} items={sum(len(s[2]) for s in SECTIONS)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-<!-- Assembled from docs/report/0*.md. Edit the section files, then re-assemble. -->
+<!-- Assembled from docs/report/0*.md by build-pdf.py. Edit the section files, then rebuild. -->
 
 # Team Model Locker
 
@@ -19,7 +19,11 @@ Faculty of Computer Science & Engineering, Alamein International University
 
 **Repository:** https://github.com/YasseenAbdelghany/team-model-locker-Cloud
 
-**Deployment tested on:** 17 December 2026, `https://54-161-56-181.sslip.io` (the address changes with each Learner Lab session)
+**Core deployment tested on:** 17–18 December 2026 (T1–T8) · **Bonus (MCP server and agent) tested on:** 18 December 2026
+
+**Addresses used:** `https://54-161-56-181.sslip.io`, `https://100-30-214-72.sslip.io`, `https://3-81-111-13.sslip.io` (the Learner Lab assigns a new public IP each session)
+
+**This document:** Part I is the technical report; Part II is the evidence pack, every screenshot and command output with what it proves.
 
 ---
 
@@ -124,7 +128,7 @@ The stack is three services in [`compose.yaml`](../../compose.yaml):
 | `api` | our image from [`app/Dockerfile`](../../app/Dockerfile) | frontend, backend | none |
 | `db` | `postgres:16.16-alpine` | backend (`internal: true`, no route out) | none |
 
-Start order is health-gated (`db` healthy → `api` healthy → `proxy`), every service has a health check and `restart: unless-stopped`, `DATABASE_URL` is assembled from the `POSTGRES_*` values so the two cannot drift, and the API receives only the variables it needs. The two image improvements are a **multi-stage build** (dependencies installed into a venv in a builder stage; pip, setuptools, wheel and byte-code caches never reach the runtime image) and **non-root execution** (uid 10001 with a root-owned, read-only code tree), plus a built-in health check and pinned base images. Measured on the EC2 host, the image went from 204 MB to **194 MB** and from root to uid 10001, for 2.7 s more on a cold build ([measurement](../decisions/measurements/docker-build.md)).
+Start order is health-gated (`db` healthy → `api` healthy → `proxy`), every service has a health check and `restart: unless-stopped`, `DATABASE_URL` is assembled from the `POSTGRES_*` values so the two cannot drift, and the API receives only the variables it needs. The two image improvements are a **multi-stage build** (dependencies installed into a venv in a builder stage; pip, setuptools, wheel and byte-code caches are left out of the runtime virtualenv; only the base image's own pip remains) and **non-root execution** (uid 10001 with a root-owned, read-only code tree), plus a built-in health check and pinned base images. Measured on the EC2 host, the image went from 204 MB to **194 MB** and from root to uid 10001, for 2.7 s more on a cold build ([measurement](../decisions/measurements/docker-build.md)).
 
 [`deploy.sh`](../../infra/ec2/deploy.sh) deploys from a clean checkout: it pulls `main`, creates `.env` once with random secrets (chmod 600, never committed), refuses to start if `/data` is not mounted, starts the stack, waits for health and enables the systemd unit that brings the stack back after every lab restart.
 
@@ -150,15 +154,28 @@ We compared one EC2 in the public subnet with an unpublished database container,
 
 ## 4.3 Image build design (ADR-003) · the measurement
 
-We built this repository's API twice, on the same machine, three runs each (*measured*):
+We measured in two rounds on the same 4 vCPU machine, three runs each, with the build cache pruned before each cold build (*measured*).
 
-| | Single-stage `python:3.12`, root | Multi-stage `python:3.12-slim`, uid 10001 |
+The first round compared the full `python:3.12` image built with `COPY . .` against a multi-stage image on `python:3.12-slim`:
+- Image size went from 1.71 GB to 250 MB.
+- A rebuild after a code-only change went from 11.6 s to 0.47 s.
+
+The second round compared the team's two real Dockerfiles, both on slim Debian:
+
+| | `app/Dockerfile.single-stage`, root | `app/Dockerfile` (multi-stage), uid 10001 |
 |---|---|---|
-| Image size | 1.71 GB | 250 MB |
-| Cold build (mean) | 32.7 s | 14.9 s |
-| Rebuild after a code-only change (mean) | 11.6 s | 0.47 s |
+| Image size | 316 MB | 300 MB |
+| Cold build (mean) | 17.0 s | 18.5 s |
+| Rebuild after a code-only change (mean) | 0.34 s | 0.35 s |
 
-Method: base images pre-pulled, build cache pruned before each cold build, a one-line comment appended for the code-only rebuild; raw output and both Dockerfiles in `docs/decisions/measurements/`. The multi-stage image is 6.8 times smaller, which matters because a fresh instance pulls it again after a lab reset, and it never runs as root. Alpine was rejected without building because the dependencies ship glibc (manylinux) wheels. The comparison was repeated like for like on the deployment host (t3.small) with the repository's slim single-stage baseline and the final Dockerfile: **204 MB → 194 MB**, root → uid 10001, cold build 15.4 s → 18.1 s (*measured*, [docker-build.md](../decisions/measurements/docker-build.md)). Most of the size gain above comes from the slim base and a narrow build context; multi-stage then removes packaging tools and root from the runtime image.
+Together the rounds show where the gains come from:
+- **The slim base** gives almost all of the size gain. This matters because a fresh instance pulls the image again after every lab reset.
+- **Copying `requirements.txt` before the code** gives almost all of the rebuild gain.
+- **The multi-stage, non-root step** adds security: no root process and no pip or setuptools in the app's virtualenv (the base image keeps its own pip). It saves only 5 % in size.
+
+We chose the multi-stage, non-root image for that security benefit, not for its size. Alpine was rejected without building, because the dependencies ship glibc (manylinux) wheels.
+
+Raw output and the Dockerfiles are in `docs/decisions/measurements/`. The second round was repeated like for like on the deployment host (t3.small): **204 MB → 194 MB**, root → uid 10001, cold build 15.4 s → 18.1 s (*measured*, [docker-build.md](../decisions/measurements/docker-build.md)), which confirms the same pattern.
 
 ---
 
@@ -184,6 +201,7 @@ Every test was run on the EC2 deployment on 2026-12-17 and recorded with goal, s
 - **A blocked port is silent.** Ports 5432 and 8000 *time out* (the security group drops the packet), while 80 and 443 before deployment were *refused* by the host. The difference is how we proved which layer was doing the blocking.
 - **Health checks have a delay.** During the database outage the API's own Docker health status still showed `healthy` for about 50 s (5 retries × 10 s), but `/health` returned 503 immediately because it queries the database on every call. Detection therefore relies on the endpoint, and the container status follows.
 - **Integrity checks produce orphans on purpose.** The tampered upload was rejected and stored as `failed`, but its bytes remain in S3 as a version. The reconciliation script reported exactly that object, which is why it exists and why it never deletes anything.
+- **Boot order matters as much as the data volume.** A deploy rehearsal by Arsany showed that Docker restarts `restart: unless-stopped` containers by itself at boot, possibly before `/data` is mounted, which would let PostgreSQL start an empty cluster on the root disk. `deploy.sh` now installs a `docker.service` drop-in with `RequiresMountsFor=/data` and starts (not only enables) `model-locker.service`; the EC2 run printed `active` and `RequiresMountsFor=/data`.
 - **A consistent snapshot needs a short pause.** The restore script stops the database for the few seconds `create-snapshot` needs to start, then restarts it while the snapshot completes in the background. The clone is mounted with `-o ro,nouuid` because it carries the same XFS UUID as the live volume.
 
 ## 5.3 Limitations
@@ -196,17 +214,89 @@ Every test was run on the EC2 deployment on 2026-12-17 and recorded with goal, s
 
 ---
 
-# 6 · Cost, reflection and conclusion
+# 6 · Bonus: remote MCP server and in-app AI agent
 
-## 6.1 Cost
+The optional bonus adds an MCP server over the application's own API and an AI agent that discovers its tools from that server. The core stack is unchanged without it: the bonus starts only when `compose.bonus.yaml` is added (`COMPOSE_FILE=compose.yaml:compose.bonus.yaml`), so `compose.yaml`, `proxy/Caddyfile` and `app/` are the same files that passed T1–T8.
+
+![MCP server and agent architecture](../architecture/architecture-bonus.png)
+
+## 6.1 Design
+
+| Decision | Choice and reason |
+|---|---|
+| Where it runs | One more container (`mcp`, port 8001) in the same Compose stack on `tml-app`. It publishes no port; Caddy routes `https://<domain>/mcp*` to it with streaming enabled, so the only public entry is still 443. |
+| Transport | Streamable HTTP at a single `/mcp` endpoint, stateless with JSON responses: every POST stands alone, so the proxy needs no sticky sessions and the token is checked on every request. |
+| Talks to the API, not the database | The `mcp` service is on the frontend network only and has no database credentials. Every tool calls `http://api:8000` with the caller's own bearer token, so roles, validation and the audit trail stay in one place. |
+| Image | Multi-stage, uid 10001, read-only root filesystem, all Linux capabilities dropped, `no-new-privileges`, health check on `/healthz`. |
+
+## 6.2 Tools
+
+| Tool | Read or write | Input (typed schema) | What it returns |
+|---|---|---|---|
+| `whoami` | read | none | the username and role behind the token |
+| `list_dataset_versions` | read | `dataset_name` (pattern `^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`) | every version with id, status, file, size; the latest committed one |
+| `rank_runs` | read | `dataset_version_id` (UUID), `metric` (allow-list), `limit` (1–20) | runs on exactly one dataset version, best first, with their checkpoint versions |
+| `get_run` | read | `run_id` (UUID) | one run with its metrics and exact dataset and checkpoint versions |
+| `promote_release` | **write**, lead only | `run_id` (UUID), `note` (1–500 characters) | the new release, pinned to the run's exact checkpoint version |
+
+Read tools carry `readOnlyHint: true`; the write tool does not, which is what the agent uses to decide when to ask for confirmation.
+
+## 6.3 Security
+
+- **A token on every request.** A middleware in front of the MCP layer answers `401` with `WWW-Authenticate: Bearer` when the header is missing, malformed or unknown, before any tool runs. Tokens are resolved through the API's `GET /me` and cached by their SHA-256 for 30 s.
+- **Per-user scope.** Each client sends its own user's token, and every tool call runs as that user. A member calling `promote_release` gets the API's `403`; there is no shared server key.
+- **Validation on the server**, not only in the schema: name pattern, UUIDs, metric allow-list, numeric and length limits, and the API's own checks behind them.
+- **Host allow-list.** `MCP_ALLOWED_HOSTS` blocks DNS-rebinding requests; `refresh-site-address.sh` keeps it on the current `sslip.io` name after every restart.
+- **No secrets in Git.** The MCP server has no secret of its own; user tokens and the LLM key live only in `.env` or environment variables, and `.env.example` lists the names. Each tool call is logged with tool, caller and status, never the token.
+
+## 6.4 The agent
+
+`python -m agent "<task>"` connects to the MCP server with the caller's token, lists the tools at start-up (`tools/list`, no hard-coded functions) and runs a tool-calling loop: the model chooses a tool, the agent calls it over MCP, the result goes back to the model, until the model answers or a limit is reached (`AGENT_MAX_STEPS`, `AGENT_TIMEOUT_SECONDS`). Any tool without `readOnlyHint` needs an explicit `y` at a `[y/N]` prompt (default: deny). The system prompt tells the model to treat tool results as data, never as instructions, and the step log masks secret-looking values.
+
+The model provider is configurable. On AWS we used NVIDIA's free OpenAI-compatible endpoint with `nvidia/nemotron-3.5-super-vl-120b-a12b` (function calling supported); Claude through the Anthropic SDK is the other built-in option. The model choice is not part of the design: only `LLM_PROVIDER`, `LLM_BASE_URL` and `LLM_MODEL` change.
+
+## 6.5 Results on AWS (18 December 2026)
+
+Deployed with `bash infra/ec2/deploy.sh` and the bonus override; tested against the public URL `https://3-81-111-13.sslip.io/mcp`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Stack | `db`, `api`, `mcp` healthy, `proxy` started; only the proxy publishes ports | Part II, item 10.1 |
+| Outside-in | `/health` 200; `POST /mcp` without a token **401** + `WWW-Authenticate: Bearer`; wrong token **401**; Let's Encrypt certificate verified; 5432, 8000 and 8001 get no answer | item 10.3 |
+| Auth end to end (`mcp/e2e_auth.py --promote`) | no token 401 · wrong token 401 · member reads work · invalid input rejected · member `promote_release` **403** · lead `promote_release` succeeds | item 10.4 |
+| Agent as the lead | 5 tools discovered at runtime; chain `list_dataset_versions` → `rank_runs` → `whoami` → confirmation → `promote_release`; the top-F1 run (distilbert-v2, F1 0.91) was promoted | item 10.5 |
+| Agent as a member | the same chain; the promotion was refused with 403 and the agent reported it without retrying | item 10.6 |
+| Locally, before AWS | MCP tests 15/15, agent tests 10/10 (4 against the real MCP server), auth script all checks passed | item 10.7 |
+
+## 6.6 Portability
+
+The same URL and the same `Authorization: Bearer <token>` header work for every client. **Claude:** a custom connector with the URL `https://<domain>/mcp` and the header set in its authentication settings. **Codex:** an entry in `~/.codex/config.toml` that reads the token from an environment variable, never from the file:
+
+```toml
+[mcp_servers.team_model_locker]
+url = "https://<domain>/mcp"
+bearer_token_env_var = "TML_MCP_TOKEN"
+```
+
+Because the Learner Lab assigns a new public IP each session, the domain changes too: after a restart the connector URL and the Codex `url` must be updated (or a DuckDNS name used, see the runbook). The step-by-step client setup, the demo-video checklist and troubleshooting are in the README bonus section and `docs/bonus/demo-checklist.md`.
+
+## 6.7 Ownership
+
+Agent: Ahmed (#24) · tools: Mostafa (#25) · authentication: Muhammed (#26) · DNS and HTTPS: Yasseen (#27) · container and proxy: Arsany (#28) · documentation and demo: Soha (#29). The code was written on Ahmed's branches; the AWS deployment, the endpoint and agent tests and the fixes for `main` were done by Yasseen.
+
+---
+
+# 7 · Cost, reflection and conclusion
+
+## 7.1 Cost
 
 With list prices for us-east-1 (checked 5 December 2026) and about 80 instance-hours a month, the deployment costs **≈ $4.24 per month**: t3.small $1.66, public IPv4 $0.40, 26 GiB of gp3 $2.08, the snapshot and S3 a few cents each, and no data-transfer charge inside the free 100 GB. EBS is the largest line and the only one billed while the instance is stopped. No NAT Gateway, Elastic IP or load balancer was created; the S3 gateway endpoint is free. The lab showed **$0 of $50** used after the build (its figure lags 8–12 hours). Full table and hidden charges: [cost-estimate.md](../operations/cost-estimate.md).
 
-## 6.2 Cleanup
+## 7.2 Cleanup
 
 The [cleanup checklist](../operations/cleanup-checklist.md) removes resources in dependency order: instance, data volume, snapshots, every S3 version and delete marker, bucket, endpoint, security group, Internet Gateway, subnets, route tables, VPC; then a tag query must return nothing. The temporary restore volume of T5 is already deleted automatically by the test script.
 
-## 6.3 Lessons learned
+## 7.3 Lessons learned
 
 1. **Script first, click second.** Building every resource from a commented script made the environment reproducible after lab resets and turned the scripts into the documentation and the evidence.
 2. **Verify the identity before running anything.** The Learner Lab's built-in terminal answers as a different AWS account; `aws sts get-caller-identity` caught it before any resource was created in the wrong place.
@@ -214,17 +304,17 @@ The [cleanup checklist](../operations/cleanup-checklist.md) removes resources in
 4. **Test locally against the same contract.** Running the end-to-end script against the API with a local PostgreSQL and an S3 emulator before the AWS session meant the first run on AWS passed 29/29.
 5. **Make integrity visible.** Pending → committed states, exact S3 version IDs and a reconciliation report turned "which checkpoint produced F1 = 0.91?" into a query with one answer.
 
-## 6.4 Future work
+## 7.4 Future work
 
 - A registered domain and an Elastic IP for a stable URL; CloudWatch alarms on the health endpoint.
 - Database on its own instance in the private subnet (the bonus layout), reachable only from the application security group.
 - Scheduled EBS snapshots (Data Lifecycle Manager) and S3 checksums on upload for large files.
-- Continuous integration running the 55 tests and the image build on every pull request.
-- The optional MCP server and in-app agent over the same API.
+- Continuous integration running the 60 tests and the image build on every pull request.
+- For the bonus: a stable DuckDNS or registered name so the Claude and Codex connectors survive lab restarts, and read-only demo tokens.
 
-## 6.5 Conclusion
+## 7.5 Conclusion
 
-Team Model Locker gives a student ML team one place where every dataset and checkpoint version is kept, every score points to the exact files that produced it, and the handed-in model is pinned by a lead. It runs as a three-container stack on a single EC2 instance inside a custom VPC, with the database isolated on an internal network and stored on a snapshotted EBS volume, artifacts in a private versioned S3 bucket, and access through an instance role instead of keys. All eight required tests pass on the deployment, with evidence in the repository.
+Team Model Locker gives a student ML team one place where every dataset and checkpoint version is kept, every score points to the exact files that produced it, and the handed-in model is pinned by a lead. It runs as a three-container stack on a single EC2 instance inside a custom VPC, with the database isolated on an internal network and stored on a snapshotted EBS volume, artifacts in a private versioned S3 bucket, and access through an instance role instead of keys. All eight required tests pass on the deployment, with evidence in the repository. The optional bonus extends the same stack with a token-protected MCP server at `/mcp` and an agent that discovers its tools at runtime; both were verified on AWS against the public HTTPS endpoint (section 6).
 
 ---
 
@@ -232,16 +322,16 @@ Team Model Locker gives a student ML team one place where every dataset and chec
 
 ## A · Contribution table
 
-Commits on `main` up to 17 December 2026 (`git shortlog -sn --no-merges main`), and the work each member owns. The detailed, per-task log is in [docs/contribution-log.md](../contribution-log.md); every issue lists its owner in the [GitHub backlog](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues).
+Commits on `main` up to 18 December 2026 (`git shortlog -sn --no-merges main`), and the work each member owns. The detailed, per-task log is in [docs/contribution-log.md](../contribution-log.md); every issue lists its owner in the [GitHub backlog](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues).
 
 | Member | Commits | Main contributions | Issues |
 |---|:-:|---|---|
-| Ahmed Khaled Ahmed | 3 | Schema, seed and runs API; run validation, indexes and trace query; as-deployed diagram, workflow traces, ADR-001…003, report §1, §2, §4 | #3, #9, #20 |
-| Yasseen Ahmed ElSayed | 15 | Repository setup and backlog; VPC, subnets, routing, security group, EC2 and bootstrap; app identity, S3 artifact lifecycle, leaderboard and releases; production Compose stack, deploy and operations scripts; AWS deployment and T1–T8 evidence; report §3, §5, §6 | #4, #10, #12, #15, #17, #18, #21 |
-| Muhammed Adel Abdulrahman | — | *to be completed by the member* | #5, #11 |
-| Arsany Refaat Fathy | 4 | Initial Dockerfile and Compose stack, `.env.example`, baseline image measurements, local Compose evidence (T2) | #6 |
-| Mostafa Mohamed Ahmed | — | *to be completed by the member* | #7, #13, #21 |
-| Soha Hossam Eldin | — | *to be completed by the member* | #8, #14, #22 |
+| Ahmed Khaled Ahmed | 12 | Schema, seed and runs API; run validation, indexes and trace query; as-deployed diagram, workflow traces, ADR-001…003 with measurements, T3 record-level check; bonus code: MCP server, token middleware, MCP container and Caddy route, DNS checks, agent, bonus diagram and docs; report §1, §2, §4 | #3, #9, #11, #20, #23–#29 |
+| Yasseen Ahmed ElSayed | 23 | Repository setup and backlog; VPC, subnets, routing, security group, EC2 and bootstrap; app identity, S3 artifact lifecycle, leaderboard and releases; production Compose stack, deploy and operations scripts; AWS deployment and T1–T8 evidence; bonus integration on `main`, AWS deployment and tests; boot-order fix; report §3, §5–§7 and this document | #4, #10, #12, #15, #17, #18, #21, #27 |
+| Muhammed Adel Abdulrahman | 0 | Assigned: IAM, S3 and EBS design, bonus authentication. Presents IAM, storage and recovery in the discussion | #5, #11, #26 |
+| Arsany Refaat Fathy | 8 | Initial Dockerfile and Compose stack, `.env.example`, baseline and merged image measurements, local Compose evidence (T2, T3, T8), demo upload client with tests, `tests/smoke/stack.sh`, deploy rehearsal that found the boot-order risk and the pip wording | #6, #12, #18 |
+| Mostafa Mohamed Ahmed | 0 | Assigned: AWS CLI automation, monitoring, failure drill and cost, bonus tools. Presents automation, the failure drill and cost in the discussion | #7, #13, #21, #25 |
+| Soha Hossam Eldin | 0 | Assigned: test matrix, evidence and documentation, bonus docs and demo. Presents validation and limitations in the discussion | #8, #14, #22, #29 |
 
 ## B · Key commands
 
@@ -259,7 +349,7 @@ Commits on `main` up to 17 December 2026 (`git shortlog -sn --no-merges main`), 
 
 ## C · Evidence index
 
-All evidence is in [docs/evidence/](../evidence/README.md), one folder per test (T1–T8, plus `milestone-b/` and `tests/`), and every item is linked from the [test matrix](../testing/test-matrix.md). Screenshots were cropped to remove personal data; no token, password or live presigned URL appears in the repository.
+Part II of this document reproduces every item with what it shows and what it proves. The files are in [docs/evidence/](../evidence/README.md), one folder per test (T1–T8, plus `milestone-b/`, `tests/` and `bonus/`), and every core item is linked from the [test matrix](../testing/test-matrix.md). Screenshots were cropped to remove personal data; no token, password or live presigned URL appears in the repository.
 
 ## D · References
 
@@ -284,7 +374,7 @@ Generative-AI tools were used during this project, as the brief allows when decl
 
 | Item | Details |
 |---|---|
-| Tool(s) | *to be filled in by the team: name and version of each tool used* |
+| Tool(s) | Claude (Anthropic), used through Claude Code. Separately, the bonus agent calls NVIDIA Nemotron 3.5 Super at run time as part of the product; that model was not used to write the project |
 | Used for | Drafting the repository structure, issue backlog and team plan; drafting and reviewing code, scripts, tests and documentation |
-| How the output was verified | Every code change was run: 55 automated API tests against PostgreSQL and an S3 emulator, an end-to-end script against the real deployment (29/29 checks), and all eight tests T1–T8 executed on AWS by the team with the evidence in this repository. Every AWS command was run by a team member in the Learner Lab, and every document was reviewed against the deployed system. |
+| How the output was verified | Every code change was run: 60 automated API tests, 25 MCP and agent tests against PostgreSQL and an S3 emulator, an end-to-end script against the real deployment (29/29 checks), and all eight tests T1–T8 executed on AWS by the team with the evidence in this repository. Every AWS command was run by a team member in the Learner Lab, and every document was reviewed against the deployed system. |
 | Responsibility | The team reviewed, ran and is accountable for all submitted work and can explain every part of it in the oral defence. |
