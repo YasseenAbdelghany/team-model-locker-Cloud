@@ -19,4 +19,8 @@ if grep -q '^SITE_ADDRESS=' "$ENV_FILE"; then
 else
   echo "SITE_ADDRESS=$NAME" >> "$ENV_FILE"
 fi
+# Bonus stack only: the MCP Host allow-list must follow the name, or /mcp rejects the new one.
+if grep -q '^MCP_ALLOWED_HOSTS=.\+' "$ENV_FILE"; then
+  sed -i "s#^MCP_ALLOWED_HOSTS=.*#MCP_ALLOWED_HOSTS=$NAME#" "$ENV_FILE"
+fi
 echo "SITE_ADDRESS=$NAME"

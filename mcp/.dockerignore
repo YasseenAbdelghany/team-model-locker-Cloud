@@ -1,0 +1,7 @@
+tests/
+**/__pycache__/
+.pytest_cache/
+*.md
+check_tools.py
+e2e_auth.py
+requirements-dev.txt

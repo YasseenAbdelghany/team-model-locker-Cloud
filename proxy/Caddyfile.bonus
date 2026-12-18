@@ -1,0 +1,30 @@
+# Bonus Caddyfile (BONUS-01e #28): the core site plus the MCP route. Used only by compose.bonus.yaml.
+# https://<SITE_ADDRESS>/mcp -> mcp:8001 (Streamable HTTP); everything else -> api:8000 as in proxy/Caddyfile.
+{
+	admin 127.0.0.1:2019
+}
+
+{$SITE_ADDRESS} {
+	encode gzip
+
+	handle /mcp* {
+		# Stream responses straight through (Streamable HTTP may answer with server-sent events).
+		reverse_proxy mcp:8001 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy api:8000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	log {
+		output stdout
+		format console
+	}
+}
