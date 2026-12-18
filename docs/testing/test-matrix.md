@@ -48,7 +48,7 @@ Supporting checks: 55 automated API tests pass against PostgreSQL 16 and moto S3
 | Actual result | `api`, `db`, `proxy` all **healthy**; ports only on `proxy` (80, 443); `db` shows no port; API log lists the workflow requests (`POST /runs 201`, `POST /releases 403` then `201`) and the health probes. The Milestone B stack was checked locally by Arsany |
 | Result | ✅ |
 | Date | 2026-12-17 |
-| Evidence | [deploy-on-ec2](../evidence/T2/2026-12-17_deploy-on-ec2_yasseen.png) · [compose-ps-logs-ec2](../evidence/T2/2026-12-17_compose-ps-logs-ec2_yasseen.png) · [local check](../evidence/milestone-b/compose-integration.md) |
+| Evidence | [deploy-on-ec2](../evidence/T2/2026-12-17_deploy-on-ec2_yasseen.png) · [compose-ps-logs-ec2](../evidence/T2/2026-12-17_compose-ps-logs-ec2_yasseen.png) · [local check](../evidence/milestone-b/compose-integration.md) · local (Arsany): [merged-stack checks](../evidence/T2/2026-12-17_merged-stack-checks-local_arsany.txt), [stack.sh](../evidence/T2/2026-12-17_stack-checks-fake-host_arsany.txt) |
 
 ### T3 · Persistence
 
@@ -60,7 +60,7 @@ Supporting checks: 55 automated API tests pass against PostgreSQL 16 and moto S3
 | Actual result | (a) 3 runs before, 3 after all three containers were recreated. (b) Public IP changed from `54.161.56.181` to `100.30.214.72`; `model-locker.service` pointed Caddy at `100-30-214-72.sslip.io`, `/health` returned `{"status":"ok"}` (the health check queries the database on the EBS volume) and the API docs loaded over HTTPS |
 | Result | ✅ |
 | Date | 2026-12-17 (a), 2026-12-18 (b) |
-| Evidence | [recreate-keeps-data](../evidence/T3/2026-12-17_recreate-keeps-data_yasseen.png) · [stop with old IP](../evidence/T3/2026-12-18_stop-instance-old-ip_yasseen.png) · [started with new IP](../evidence/T3/2026-12-18_started-new-ip_yasseen.png) · [health on new IP](../evidence/T3/2026-12-18_health-after-restart-new-ip_yasseen.png) · [API docs on new IP](../evidence/T3/2026-12-18_api-docs-after-restart_yasseen.png) |
+| Evidence | [recreate-keeps-data](../evidence/T3/2026-12-17_recreate-keeps-data_yasseen.png) · [stop with old IP](../evidence/T3/2026-12-18_stop-instance-old-ip_yasseen.png) · [started with new IP](../evidence/T3/2026-12-18_started-new-ip_yasseen.png) · [health on new IP](../evidence/T3/2026-12-18_health-after-restart-new-ip_yasseen.png) · [API docs on new IP](../evidence/T3/2026-12-18_api-docs-after-restart_yasseen.png) · local (Arsany): [recreation](../evidence/T3/2026-12-17_recreate-persistence-local_arsany.txt), [reboot scenarios](../evidence/T3/2026-12-17_reboot-scenarios-fake-host_arsany.txt) |
 
 ### T4 · Storage protection
 
@@ -127,7 +127,7 @@ Date: 2026-12-17 · Evidence: [probe before deploy](../evidence/T6/2026-12-17_sg
 | Recovery time (measured) | under 40 s from `start db` to a healthy API |
 | Result | ✅ |
 | Date | 2026-12-17 |
-| Evidence | [failure-drill-db-stop](../evidence/T8/2026-12-17_failure-drill-db-stop_yasseen.png) |
+| Evidence | [failure-drill-db-stop](../evidence/T8/2026-12-17_failure-drill-db-stop_yasseen.png) · local rehearsal (Arsany): [summary](../evidence/T8/local-drill.md) |
 
 ## Workflow tests (APP-02c)
 

@@ -1,0 +1,25 @@
+# Laptop, Windows 11, Docker Desktop. main at 89e2198. 'single' = app/Dockerfile.single-stage, 'multi' = app/Dockerfile.
+# Rebuild = one comment line appended to app/src/locker/__init__.py, docker build with cache, wall-clock time.
+running containers: 0
+single rebuild after one-line code change, run 1: 2.85 s
+multi rebuild after one-line code change, run 1: 2.43 s
+single rebuild after one-line code change, run 2: 2.66 s
+multi rebuild after one-line code change, run 2: 2.18 s
+single rebuild after one-line code change, run 3: 2.46 s
+multi rebuild after one-line code change, run 3: 2.22 s
+single size: 316181646 bytes (docker image inspect)
+single runs as: uid=0(root) gid=0(root) groups=0(root)
+single pip on PATH: /usr/local/bin/pip
+multi size: 300040617 bytes (docker image inspect)
+multi runs as: uid=10001(app) gid=10001(app) groups=10001(app)
+multi pip on PATH: /usr/local/bin/pip
+IMAGE              ID             DISK USAGE   CONTENT SIZE   EXTRA
+tml-bench:multi    f557bedf4a73        300MB         77.4MB        
+tml-bench:single   cd2b254280c6        316MB         81.4MB        
+Docker Engine 29.9.3 linux/amd64
+10 CPUs, 8169676800 bytes memory
+
+# Abandoned cold-build attempt (unstable network), kept for the record:
+ERROR: failed to build: failed to solve: process "/bin/sh -c pip install --no-cache-dir -r requirements.txt" did not complete successfully: exit code: 2
+single cold (--no-cache) run 1: BUILD FAILED single
+multi cold (--no-cache) run 1: 94.62 s
