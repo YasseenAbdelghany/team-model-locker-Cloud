@@ -1,0 +1,25 @@
+api-1    | INFO:     Started server process [1]
+api-1    | INFO:     Waiting for application startup.
+api-1    | INFO:     Application startup complete.
+proxy-1  | {"level":"info","ts":1797537116.780854,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+proxy-1  | {"level":"info","ts":1797537116.7818842,"msg":"adapted config to JSON","adapter":"caddyfile"}
+api-1    | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1    | INFO:     127.0.0.1:58038 - "GET /health HTTP/1.1" 200 OK
+proxy-1  | {"level":"info","ts":1797537116.783054,"logger":"admin","msg":"admin endpoint started","address":"localhost:2019","enforce_origin":false,"origins":["//localhost:2019","//[::1]:2019","//127.0.0.1:2019"]}
+proxy-1  | {"level":"info","ts":1797537116.7831714,"logger":"http.auto_https","msg":"server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS","server_name":"srv0","https_port":443}
+api-1    | INFO:     172.19.0.3:40648 - "GET /health HTTP/1.1" 200 OK
+proxy-1  | {"level":"info","ts":1797537116.7832026,"logger":"http.auto_https","msg":"enabling automatic HTTP->HTTPS redirects","server_name":"srv0"}
+proxy-1  | {"level":"info","ts":1797537116.7833252,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0xc000373a80"}
+proxy-1  | {"level":"warn","ts":1797537116.7864017,"logger":"pki.ca.local","msg":"installing root certificate (you might be prompted for password)","path":"storage:pki/authorities/local/root.crt"}
+proxy-1  | {"level":"info","ts":1797537116.787898,"msg":"warning: \"certutil\" is not available, install \"certutil\" with \"apt install libnss3-tools\" or \"yum install nss-tools\" and try again"}
+proxy-1  | {"level":"info","ts":1797537116.787928,"msg":"define JAVA_HOME environment variable to use the Java trust"}
+proxy-1  | {"level":"info","ts":1797537116.8202457,"msg":"certificate installed properly in linux trusts"}
+proxy-1  | {"level":"info","ts":1797537116.820564,"logger":"http","msg":"enabling HTTP/3 listener","addr":":443"}
+proxy-1  | {"level":"info","ts":1797537116.8208106,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+proxy-1  | {"level":"info","ts":1797537116.8209198,"logger":"http.log","msg":"server running","name":"remaining_auto_https_redirects","protocols":["h1","h2","h3"]}
+proxy-1  | {"level":"info","ts":1797537116.8209567,"logger":"http","msg":"enabling automatic TLS certificate management","domains":["localhost"]}
+proxy-1  | {"level":"warn","ts":1797537116.8227983,"logger":"tls","msg":"stapling OCSP","error":"no OCSP stapling for [localhost]: no OCSP server specified in certificate","identifiers":["localhost"]}
+proxy-1  | {"level":"info","ts":1797537116.8233914,"msg":"autosaved config (load with --resume flag)","file":"/config/caddy/autosave.json"}
+proxy-1  | {"level":"info","ts":1797537116.8234186,"msg":"serving initial configuration"}
+proxy-1  | {"level":"info","ts":1797537116.8314857,"logger":"tls","msg":"storage cleaning happened too recently; skipping for now","storage":"FileStorage:/data/caddy","instance":"86ca3194-dc1c-41b6-9645-86dfe0d9ea6d","try_again":1797623516.8314824,"try_again_in":86399.99999963}
+proxy-1  | {"level":"info","ts":1797537116.8316004,"logger":"tls","msg":"finished cleaning storage units"}

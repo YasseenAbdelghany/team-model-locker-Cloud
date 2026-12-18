@@ -1,0 +1,26 @@
+# Local only (Docker Desktop, Engine 29.9.3, Windows 11), main at 89e2198, unmodified compose.yaml. Not EC2.
+# Rehearsal. The graded T8 drill on EC2 with Mostafa and Soha is not done.
+## T8 rehearsal: database stopped (local)
+ Container tml-core04-db-1 Stopped 
++5s /health 503
++59s api unhealthy
+NAME                 IMAGE                         COMMAND                  SERVICE   CREATED              STATUS                          PORTS
+tml-core04-api-1     team-model-locker-api:local   "uvicorn locker.main…"   api       About a minute ago   Up About a minute (unhealthy)   8000/tcp
+tml-core04-db-1      postgres:16.16-alpine         "docker-entrypoint.s…"   db        About a minute ago   Exited (0) 58 seconds ago       
+tml-core04-proxy-1   caddy:2.11.9-alpine           "caddy run --config …"   proxy     About a minute ago   Up About a minute (healthy)     0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp
+api-1  | 2026-12-17 21:01:43,836 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:01:44,073 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:01:44,814 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:01:51,839 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:01:52,395 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:01:52,762 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:02:03,842 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:02:04,656 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:02:05,002 WARNING psycopg.pool error connecting in 'pool-1': [Errno -2] Name or service not known
+api-1  | 2026-12-17 21:02:23,847 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:02:24,441 WARNING psycopg.pool error connecting in 'pool-1': [Errno -5] No address associated with hostname
+api-1  | 2026-12-17 21:02:26,261 WARNING psycopg.pool error connecting in 'pool-1': [Errno -2] Name or service not known
+ Container tml-core04-db-1 Started 
+recovery +27s /health 200
+recovery +35s api healthy
+recheck: 200

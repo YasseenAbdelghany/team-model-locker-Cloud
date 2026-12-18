@@ -32,7 +32,7 @@ Two measurement rounds on the same 4 vCPU x86_64 Linux machine (Docker 29.9.3, b
 
 | Criterion | A′ · single-stage slim, root | B · multi-stage slim, non-root | Type |
 |---|---|---|---|
-| Image size | 316 MB | 300 MB (5 % smaller: no pip, setuptools, wheel or byte-code caches) | **measured** |
+| Image size | 316 MB | 300 MB (5 % smaller: no pip, setuptools, wheel or byte-code caches in the virtualenv) | **measured** |
 | Cold build, mean of 3 | 17.0 s | 18.5 s | **measured** |
 | Rebuild after a code-only change, mean of 3 | 0.34 s | 0.35 s (both copy `requirements.txt` before `src/`, so the dependency layer stays cached) | **measured** |
 | Runs as | uid 0 (root) | uid 10001 (`app`), code tree owned by root | **measured** (`docker run --rm --entrypoint id`) |
@@ -61,7 +61,7 @@ Arsany's own baseline for A′ on his Windows laptop is 258 MB and a 23.1 s cold
 | Cold build | 15.4 s | 18.1 s | **measured** |
 | Runs as | uid 0 | **uid 10001** | **measured** |
 
-Most of the size win in the first table comes from the `slim` base and from not copying the whole build context; once those are in place, multi-stage adds a further 10 MB (pip, setuptools, wheel and byte-code caches left behind) and, more importantly, removes root and packaging tools from the runtime image.
+Most of the size win in the first table comes from the `slim` base and from not copying the whole build context; once those are in place, multi-stage adds a further 10 MB (pip, setuptools, wheel and byte-code caches left behind) and, more importantly, removes root and the packaging tools from the app's virtualenv. The base image still ships its own pip at `/usr/local/bin/pip` (found in PR #42); uid 10001 cannot use it to change system packages.
 
 ## Sources
 

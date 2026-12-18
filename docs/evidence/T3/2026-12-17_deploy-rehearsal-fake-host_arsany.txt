@@ -1,0 +1,32 @@
+# Rehearsal of infra/ec2/deploy.sh on a FAKE EC2 host (Docker-in-Docker on a laptop), main at 89e2198. NOT AWS.
+# Stand-ins: aws (account 123456789012), IMDS (documentation IPs 203.0.113.x), systemctl (logs calls only),
+# an XFS loop image for the EBS volume at /data, and Caddy local_certs so no public CA is contacted.
+
+203.0.113.10=== deploy without /data mounted (must refuse)
+== 1. Update the code
+Already up to date.
+== 2. Create .env with random secrets
+   .env created (chmod 600). Demo tokens: grep SEED_ /opt/team-model-locker/.env   (never screenshot them)
+== 3. Check the EBS data volume
+/data is not mounted. Run: sudo bash infra/storage/ebs-mount.sh
+exit 1
+=== mount the EBS stand-in, deploy again
+TARGET SOURCE     FSTYPE OPTIONS
+/data  /dev/loop2 xfs    rw,relatime,inode64,logbufs=8,logbsize=32k,noquota
+== 1. Update the code
+Already up to date.
+== 2. .env exists: keeping its secrets
+== 3. Check the EBS data volume
+/dev/loop2      960M   51M  910M   6% /data
+== 4. Start the stack
+SITE_ADDRESS=203-0-113-10.sslip.io
+NAME                        IMAGE                         COMMAND                  SERVICE   CREATED          STATUS                                     PORTS
+team-model-locker-api-1     team-model-locker-api:local   "uvicorn locker.main…"   api       11 seconds ago   Up 5 seconds (healthy)                     8000/tcp
+team-model-locker-db-1      postgres:16.16-alpine         "docker-entrypoint.s…"   db        11 seconds ago   Up 11 seconds (healthy)                    5432/tcp
+team-model-locker-proxy-1   caddy:2.11.9-alpine           "caddy run --config …"   proxy     11 seconds ago   Up Less than a second (health: starting)   0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+== 5. Start at boot
+enabled
+Deployed. Open https://203-0-113-10.sslip.io/health  and the API docs at https://203-0-113-10.sslip.io/docs
+The first HTTPS request can take ~30 s while Caddy obtains the certificate: docker compose logs proxy
+exit 0
+[exited with code 0]

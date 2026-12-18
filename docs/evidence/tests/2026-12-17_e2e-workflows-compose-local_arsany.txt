@@ -1,0 +1,40 @@
+# Local only, main at 89e2198: Caddy, api and db from compose.yaml; S3 is a moto mock server (S3_ENDPOINT_URL override), not AWS.
+$ BASE_URL=https://localhost MEMBER_TOKEN=*** LEAD_TOKEN=*** bash tests/smoke/workflows.sh   # run inside the proxy network namespace
+# Team Model Locker end-to-end check · 2026-12-17 21:00:32 UTC · https://localhost
+
+## Basics
+PASS  GET /health is public (200)
+PASS  GET /me without a token is rejected (401)
+PASS  GET /me with a wrong token is rejected (401)
+PASS  member token resolves to (member)
+PASS  lead token resolves to (lead)
+
+## Workflow 1: upload, verify and retrieve an exact artifact version
+PASS  v1 uploaded to S3 and committed (200)
+PASS  v2 (same name, new content) committed (200)
+PASS  v1 and v2 share one S3 key (artifacts/dataset/83a94a3c-583c-49f4-995f-ec3555d0a335/reviews.csv)
+PASS  S3 kept two different VersionIds
+PASS  download link for v1 (200)
+PASS  downloaded old version matches v1 byte for byte (60d100da0461da3a90650bb63de2674504169e4b634b5dc213d409f601d1f628)
+PASS  link expires in (seconds) (900)
+PASS  unsigned request to the same object is denied (403)
+PASS  restore v1 as a new version (201)
+PASS  restored version number (3)
+PASS  history keeps every version ([3, 2, 1])
+PASS  tampered upload is refused (409)
+PASS  tampered version stored as (failed)
+
+## Workflow 2: log runs, compare scores and promote a release
+PASS  checkpoint committed (200)
+PASS  run A on v1 (f1 0.80) (201)
+PASS  run B on v1 (f1 0.90) (201)
+PASS  run C on v2 (f1 0.99) (201)
+PASS  run on the failed version is refused (409)
+PASS  leaderboard for v1 ranks B then A (['ed9639a0-a51a-49cd-b26e-e90b26e7d2b3', 'c49adb4b-e3ef-41c3-9f37-9a80218b9f5c'])
+PASS  higher score on v2 is not in the v1 ranking
+PASS  member cannot promote (403)
+PASS  lead promotes the winner (201)
+PASS  release pins the exact checkpoint version (a67191f6-2b1d-44d3-9306-f4cca099552a)
+PASS  newest release is the one just promoted (ed9639a0-a51a-49cd-b26e-e90b26e7d2b3)
+
+RESULT: all checks passed

@@ -35,11 +35,48 @@ docker image ls tml-api
 | Image size | 204 MB | **194 MB** | −10 MB (−4.9 %) | measured |
 | Cold build (`--no-cache`) | 15.4 s | 18.1 s | +2.7 s (one extra stage and venv copy) | measured |
 | Runs as | root (uid 0) | **uid 10001**, code tree read-only | privilege removed | measured (`docker compose exec api id`) |
-| pip / setuptools / wheel in the final image | present | **absent** | smaller attack surface | measured (removed in the builder stage) |
+| pip / setuptools / wheel in the app's virtualenv | present | **absent** | smaller attack surface | measured (removed in the builder stage); the base image's own `/usr/local/bin/pip` remains, see Arsany's local check below |
 | Health check | in Compose only | **built into the image** | portable | — |
 
-Reading: the multi-stage build buys a smaller, non-root image with no packaging tools at runtime for a few extra seconds on a cold build. Warm rebuilds are unchanged because both Dockerfiles copy `requirements.txt` before the code. The size gain is modest because `slim` is already small and every dependency ships as a wheel (nothing is compiled), which is the limitation recorded in ADR-003.
+Reading: the multi-stage build buys a smaller, non-root image with no packaging tools in the app's virtualenv for a few extra seconds on a cold build. Warm rebuilds are unchanged because both Dockerfiles copy `requirements.txt` before the code. The size gain is modest because `slim` is already small and every dependency ships as a wheel (nothing is compiled), which is the limitation recorded in ADR-003.
 
 The local Windows baseline above (258 MB) and the EC2 figure (204 MB) are not comparable: they come from different Docker versions and image stores (Docker Desktop vs Docker Engine 25) and different requirement sets. Only the EC2 pair, built back to back on the same host, is compared like for like.
 
 Note: Ahmed's report quotes 1.71 GB for his single-stage image; this baseline is 258 MB. His Dockerfile was a scratch file and is not the one compared here.
+
+## Local measurements (Arsany, Docker Desktop on a laptop)
+
+Two sessions on the same laptop as the baseline. They used different versions of the app and of the multi-stage Dockerfile, so compare the columns **within** a table, not between tables.
+
+### A · Merged stack (`main` at `89e2198`)
+
+`app/Dockerfile.single-stage` against `app/Dockerfile`, same `app/` source, now including boto3. Rebuild: one comment line appended to `app/src/locker/__init__.py`, build with cache, runs alternated between the two images, no containers running. Raw output: [2026-12-17_docker-build-merged_arsany.txt](2026-12-17_docker-build-merged_arsany.txt).
+
+| Measure | Single-stage, root | Multi-stage, non-root |
+|---|---|---|
+| Image size (`docker image inspect`) | 316,181,646 bytes | **300,040,617 bytes** (16.1 MB, 5.1 % smaller) |
+| Rebuild after a one-line change, 3 runs | 2.85 / 2.66 / 2.46 s (mean 2.66 s) | 2.43 / 2.18 / 2.22 s (mean 2.28 s) |
+| Cold build (`--no-cache`) | not measured, see below | not measured, see below |
+| Runs as | `uid=0(root)` | `uid=10001(app)` |
+
+**Cold build not measured.** One attempt was abandoned: the first single-stage build failed in `pip install` and the first multi-stage build took 94.6 s, against about 20 s in session B. The same 13.9 MB wheel then took between 5.7 s and 25.2 s to download, so the result would have described the network, not the Dockerfiles. Repeat it on the EC2 host.
+
+### B · Earlier CORE-04 draft (branch `docker/12-multistage-caddy`, not merged)
+
+The draft multi-stage Dockerfile from PR #35 and the app code of `feat/20-runs-validation` (no boto3). Both images built back to back, 3 runs each.
+
+| Measure | Single-stage, root | Multi-stage, non-root (draft) |
+|---|---|---|
+| Image size | 258,204,381 bytes | 258,287,334 bytes |
+| Cold build (`--no-cache`) | 19.0 / 19.1 / 17.6 s | 21.4 / 20.4 / 19.8 s |
+| Rebuild after a one-line change | 3.12 / 2.22 / 3.01 s | 3.46 / 2.61 / 3.19 s |
+
+### What the numbers say
+
+- **Size: a small gain.** Every dependency installs from a prebuilt wheel, so there is no compiler to leave behind in the builder stage. The merged Dockerfile also strips `__pycache__` from the virtualenv, which the draft did not.
+- **Build time: no meaningful difference.** Both Dockerfiles copy `requirements.txt` before the source, so a code change reuses the dependency layer in both.
+- **Security is the main gain.** The process is not root and cannot write to `/app`, and the image carries its own health check.
+- **pip is still in the final image.** It is removed from the virtualenv, but `python:3.12.15-slim-bookworm` ships its own copy at `/usr/local/bin/pip`.
+- ADR-003 reports 1.71 GB to 250 MB. Its "before" image uses the full `python:3.12` base and `COPY . .`, so that gain comes mostly from the slim base and the layer order, not from the extra stage alone.
+
+Not measured: anything on the EC2 host.

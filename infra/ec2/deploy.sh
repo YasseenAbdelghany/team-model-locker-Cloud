@@ -8,7 +8,7 @@
 #           name of this account (no secret is ever committed; .env is chmod 600 and ignored by Git)
 #        3. require the EBS data volume at /data (see infra/storage/ebs-mount.sh)
 #        4. point SITE_ADDRESS at this session's public IP, build and start the stack, wait for health
-#        5. install and enable model-locker.service so the stack returns after every lab restart
+#        5. install, enable and start model-locker.service, and make docker.service wait for /data
 # Exit   0 healthy · 1 a precondition failed · 2 the API did not become healthy
 set -euo pipefail
 APP_DIR=/opt/team-model-locker
@@ -51,10 +51,15 @@ docker compose ps
 
 echo "== 5. Start at boot"
 sudo cp infra/ec2/model-locker.service /etc/systemd/system/model-locker.service
+# Docker itself waits for /data, so its own container restarts at boot never see an unmounted volume.
+sudo install -D -m 644 infra/ec2/docker-wait-for-data.conf /etc/systemd/system/docker.service.d/10-wait-for-data.conf
 sudo systemctl daemon-reload
-sudo systemctl enable model-locker >/dev/null
 sudo systemctl reset-failed model-locker 2>/dev/null || true
+# Started as well as enabled, so systemd runs its ExecStop (compose down) at the next shutdown.
+sudo systemctl enable --now model-locker >/dev/null
 systemctl is-enabled model-locker
+systemctl is-active model-locker
+systemctl show docker -p RequiresMountsFor
 
 SITE=$(grep '^SITE_ADDRESS=' .env | cut -d= -f2)
 echo
