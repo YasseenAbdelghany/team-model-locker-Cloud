@@ -16,6 +16,7 @@ The brief requires an individual contribution log (member, task, date, commit or
 | Ahmed Khaled Ahmed | CORE-01 (#9) follow-up: ADR-003 re-measured on the team's real Dockerfiles, ADR-002 linked to the T6 probe, contract change log ordered (v1.2), T1 trace procedure | 2026-12-17 | PR for `docs/9-evidence-and-adr-update` · [measurement](decisions/measurements/2026-12-17_adr-003-team-dockerfiles_ahmed.txt) |
 | Ahmed Khaled Ahmed | CORE-03 (#11): `t3-persistence-check.sh`, a record-level T3 check across container recreation and EC2 stop/start; storage.md and infra README | 2026-12-18 | PR #44 · [t3-persistence-check.sh](../infra/storage/t3-persistence-check.sh) |
 | Ahmed Khaled Ahmed | BONUS-01a (#24): in-app agent with runtime MCP tool discovery, write confirmation, CLI, tests | 2026-12-17 | `feat/24-agent-bonus`, merged with the bonus stack (#23) |
+| Arsany Refaat Fathy | APP-01b (#18): demo upload client `scripts/demo/upload_artifact.py` with unit tests, checked locally with a mock S3 (the artifact API itself is PR #36 by Yasseen) | 2026-12-17 | PR for `feat/18-upload-demo-client` · [evidence](evidence/tests/2026-12-17_upload-demo-client-local_arsany.txt) |
 
 ## Summary by member
 
