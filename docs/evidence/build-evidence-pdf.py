@@ -164,6 +164,15 @@ SECTIONS = [
    "get_run 36b37d65…. Right: the answer, distilbert-v2 with F1 0.91 on checkpoint distilbert-sentiment v1, signed in as "
    "member-demo with the member role, and nothing changed (read tools only).",
    E + "bonus/2026-12-18_claude-tool-calls-and-answer_yasseen.png"),
+  ("Codex: MCP server enabled and authenticated", "Bonus · portability: the same remote server works from Codex",
+   "/mcp in Codex lists team_model_locker as Enabled and Authenticated (API key). ~/.codex/config.toml holds only the URL "
+   "and bearer_token_env_var = \"TML_MCP_TOKEN\"; the token itself lives in a Windows user environment variable, never in the file.",
+   E + "bonus/2026-12-18_codex-mcp-server-authenticated_yasseen.png"),
+  ("Codex: the same question answered through the tools", "Bonus · portability · answer built from tool results",
+   "Codex checked the dataset version, ranked the runs and verified the top run's checkpoint with the team_model_locker tools "
+   "(details under 'Worked for 14s'). The run id 36b37d65… and the checkpoint version id 2222… exist only in the project's "
+   "database, so they could only come from the MCP server; the result matches Claude's and the agent's.",
+   E + "bonus/2026-12-18_codex-answer-via-mcp_yasseen.png"),
   ("Local verification before the AWS run", "Bonus · automated tests",
    "PostgreSQL 16, the API and the MCP server run locally: tool schemas listed, auth checks passed, MCP tests 15/15 and agent tests 10/10, "
    "4 of them against the real MCP server.", E + "bonus/local-verification.txt"),

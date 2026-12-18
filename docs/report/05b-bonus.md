@@ -51,11 +51,12 @@ Deployed with `bash infra/ec2/deploy.sh` and the bonus override; tested against 
 | Agent as the lead | 5 tools discovered at runtime; chain `list_dataset_versions` → `rank_runs` → `whoami` → confirmation → `promote_release`; the top-F1 run (distilbert-v2, F1 0.91) was promoted | item 10.5 |
 | Agent as a member | the same chain; the promotion was refused with 403 and the agent reported it without retrying | item 10.6 |
 | Claude (custom connector) | connector added with the URL and an `Authorization: Bearer` header and shown as Connected; asked for the best F1 run on the latest dataset version, Claude called `list_dataset_versions` → `whoami` → `rank_runs` → `get_run` and answered distilbert-v2, F1 0.91, checkpoint distilbert-sentiment v1, as `member-demo` with read tools only | items 10.7, 10.8 |
-| Locally, before AWS | MCP tests 15/15, agent tests 10/10 (4 against the real MCP server), auth script all checks passed | item 10.9 |
+| Codex | `/mcp` lists `team_model_locker` as Enabled and Authenticated (API key), token from an environment variable; the same question answered with the run id and checkpoint version id returned by the tools | items 10.9, 10.10 |
+| Locally, before AWS | MCP tests 15/15, agent tests 10/10 (4 against the real MCP server), auth script all checks passed | item 10.11 |
 
 ## 6.6 Portability
 
-The same URL and the same `Authorization: Bearer <token>` header work for every client. **Claude** (demonstrated, items 10.7 and 10.8): a custom connector with the URL `https://<domain>/mcp` and the header set in its authentication settings; after the lab restart the domain was `3-90-241-75.sslip.io`, the bonus came back on its own with the stack, and Claude answered a multi-step question through four tool calls. **Codex:** an entry in `~/.codex/config.toml` that reads the token from an environment variable, never from the file:
+The same URL and the same `Authorization: Bearer <token>` header work for every client. **Claude** (demonstrated, items 10.7 and 10.8): a custom connector with the URL `https://<domain>/mcp` and the header set in its authentication settings; after the lab restart the domain was `3-90-241-75.sslip.io`, the bonus came back on its own with the stack, and Claude answered a multi-step question through four tool calls. **Codex** (demonstrated, items 10.9 and 10.10): an entry in `~/.codex/config.toml` that reads the token from an environment variable, never from the file:
 
 ```toml
 [mcp_servers.team_model_locker]
