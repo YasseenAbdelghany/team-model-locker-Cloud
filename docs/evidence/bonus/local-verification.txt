@@ -1,0 +1,70 @@
+# BONUS-01 local verification, 2026-12-18T00:25Z
+# Stack: PostgreSQL 16 (db/init/*.sql) + API (uvicorn :8000) + MCP server (uvicorn :8001), no Docker. Tokens from env, never printed.
+
+## curl: POST /mcp without a token
+HTTP/1.1 401 Unauthorized
+www-authenticate: Bearer realm="team-model-locker"
+
+## python mcp/check_tools.py http://127.0.0.1:8001/mcp sentiment-reviews
+whoami (read): {}
+list_dataset_versions (read): {"dataset_name": {"description": "Dataset artifact name, e.g. sentiment-reviews", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$", "title": "Dataset Name", "type": "string"}}
+rank_runs (read): {"dataset_version_id": {"description": "Id of ONE dataset version (from list_dataset_versions)", "format": "uuid", "title": "Dataset Version Id", "type": "string"}, "metric": {"default": "f1", "description": "Metric to rank by, highest first", "maxLength": 32, "title": "Metric", "type": "string"}, "limit": {"default": 5, "description": "How many runs to return", "maximum": 20, "minimum": 1, "title": "Limit", "type": "integer"}}
+get_run (read): {"run_id": {"description": "Run id, e.g. from rank_runs", "format": "uuid", "title": "Run Id", "type": "string"}}
+promote_release (write): {"run_id": {"description": "Run whose checkpoint becomes the release", "format": "uuid", "title": "Run Id", "type": "string"}, "note": {"description": "Why this run is the release (shown in history)", "maxLength": 500, "minLength": 1, "title": "Note", "type": "string"}}
+
+whoami -> {
+  "username": "member-demo",
+  "role": "member"
+}
+
+list_dataset_versions -> {
+  "dataset": "sentiment-reviews",
+  "artifact_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "latest_committed": {
+    "id": "11111111-1111-1111-1111-111111111111",
+    "version": 1,
+    "status": "committed",
+    "filename": "reviews.csv",
+    "size_bytes": 20480,
+    "created_by": null,
+    "created_at": "2026-12-18T00:21:03.361710Z",
+    "committed_at": "2026-12-18T00:21:03.361710Z"
+  },
+  "versions": [
+    {
+      "id": "11111111-1111-1111-1111-111111111111",
+      "version": 1,
+      "status": "committed",
+      "filename": "reviews.csv",
+      "size_bytes": 20480,
+      "created_by": n
+
+## python mcp/e2e_auth.py
+PASS  no token -> 401  - got 401
+PASS  wrong token -> 401  - got 401
+PASS  member token -> 200 initialize  - got 200
+PASS  member whoami
+PASS  member list_dataset_versions
+PASS  member rank_runs
+PASS  invalid input rejected
+PASS  member promote_release -> 403  - Error executing tool promote_release: 403 forbidden: this action needs the lead 
+PASS  lead whoami (run with --promote to test the write)
+
+all checks passed
+
+## pytest mcp/tests
+...............                                                          [100%]
+15 passed in 1.34s
+
+## pytest -v agent/tests (live tests against the MCP server above)
+agent/tests/test_agent.py::test_lead_chains_three_calls_and_promotes_the_winner PASSED [ 10%]
+agent/tests/test_agent.py::test_member_promotion_is_refused_and_reported PASSED [ 20%]
+agent/tests/test_agent.py::test_write_needs_confirmation PASSED          [ 30%]
+agent/tests/test_agent.py::test_tools_are_discovered_at_runtime PASSED   [ 40%]
+agent/tests/test_agent.py::test_bad_token_is_reported_as_auth_error PASSED [ 50%]
+agent/tests/test_agent.py::test_secrets_are_masked_in_the_trace PASSED   [ 60%]
+agent/tests/test_live_mcp.py::test_discovers_the_real_tools PASSED       [ 70%]
+agent/tests/test_live_mcp.py::test_member_is_refused_by_the_api PASSED   [ 80%]
+agent/tests/test_live_mcp.py::test_lead_promotes_the_best_run PASSED     [ 90%]
+agent/tests/test_live_mcp.py::test_wrong_token_is_an_auth_error PASSED   [100%]
+============================= 10 passed in 1.71s ==============================
