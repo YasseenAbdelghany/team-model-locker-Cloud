@@ -11,6 +11,8 @@
 
 **Team Model Locker** is the CSE363 Cloud Computing team project of six students at the Faculty of Computer Science & Engineering, Alamein International University. It is a small cloud service that keeps every version of a student ML team's datasets and checkpoints, records which data produced which model and score, and shares one exact file through a short-lived private link. It runs as a Docker Compose stack on Amazon EC2 inside a custom VPC, with PostgreSQL on a persistent EBS volume and artifacts in a private, versioned S3 bucket.
 
+**Final report (one document for submission):** [docs/Team-Model-Locker-Final-Report.pdf](docs/Team-Model-Locker-Final-Report.pdf): Part I the technical report, Part II the evidence pack with every screenshot and what it proves, including the bonus.
+
 ---
 
 ## Contents
@@ -223,7 +225,7 @@ Every member leads one area, makes identifiable commits and must be able to answ
 |---|---|---|---|
 | **A** · Proposal and architecture | Week 11 | 1–2 page proposal, architecture, cost and risk, team roles | ✅ Submitted ([proposal](docs/proposal/milestone-a-proposal.pdf)) |
 | **B** · Technical checkpoint | Week 13 | Local multi-container vertical slice, initial Dockerfile and Compose, EC2/VPC evidence, risks | ✅ Done |
-| **C** · Final submission | Week 14 | Full deployment on AWS, tests T1–T8, report, README, evidence, live demo | 🟢 Deployed, T1–T8 passing; report and demo in progress |
+| **C** · Final submission | Week 14 | Full deployment on AWS, tests T1–T8, report, README, evidence, live demo | 🟢 Deployed, T1–T8 passing, bonus MCP server and agent verified on AWS, final report done |
 | Bonus · AI agent and MCP | After core | Remote MCP server, in-app agent, Claude and Codex clients (10 marks) | ⬜ Optional |
 
 Work is tracked as [GitHub issues](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/issues) across three [milestones](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/milestones), grouped by milestone and labelled by requirement (`R1 · EC2` … `R8 · Ops & cost`). Each issue states its owner, dependencies, tasks, acceptance criteria and the evidence to capture. The detailed plan, ownership matrix and dependency graph are in **[docs/project-plan.md](docs/project-plan.md)**.

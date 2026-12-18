@@ -1,4 +1,5 @@
-"""Build docs/report/Team-Model-Locker-Report.pdf from report.md: Markdown -> styled HTML -> PDF (headless Edge) -> page numbers.
+"""Build docs/report/Team-Model-Locker-Report.pdf: assemble report.md from the section files (0*.md), then
+Markdown -> styled HTML -> PDF (headless Edge) -> page numbers. docs/build-final-report.py reuses these functions.
 
 Usage (Windows, with Microsoft Edge):  python docs/report/build-pdf.py   (needs: markdown, pypdf, reportlab)
 """
@@ -6,22 +7,41 @@ import pathlib
 import posixpath
 import re
 import subprocess
-import sys
+from io import BytesIO
 
 import markdown
 
-REPO = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[2]).resolve()
+REPO = pathlib.Path(__file__).resolve().parents[2]
 OUT_PDF = REPO / "docs" / "report" / "Team-Model-Locker-Report.pdf"
+REPORT_MD = REPO / "docs" / "report" / "report.md"
 WORK = REPO / ".e2e" / "report-build"   # scratch output, ignored by Git
 WORK.mkdir(parents=True, exist_ok=True)
 GH = "https://github.com/YasseenAbdelghany/team-model-locker-Cloud"
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
-src = (REPO / "docs/report/report.md").read_text(encoding="utf-8")
-src = re.sub(r"<!--.*?-->", "", src, flags=re.S)
-sections = [s.strip() for s in re.split(r"\n---\n", src) if s.strip()]
-
 md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "attr_list"])
+
+
+def assemble() -> str:
+    """Join the section files in name order into report.md, without the authors' draft notes."""
+    parts = []
+    for f in sorted((REPO / "docs" / "report").glob("[0-9][0-9]*.md")):
+        lines = [l for l in f.read_text(encoding="utf-8").splitlines() if not l.startswith("*Draft by")]
+        parts.append(re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip())
+    out = ("<!-- Assembled from docs/report/0*.md by build-pdf.py. Edit the section files, then rebuild. -->\n\n"
+           + "\n\n---\n\n".join(parts) + "\n")
+    REPORT_MD.write_text(out, encoding="utf-8", newline="\n")
+    return out
+
+
+def sections() -> list[str]:
+    src = re.sub(r"<!--.*?-->", "", REPORT_MD.read_text(encoding="utf-8"), flags=re.S)
+    return [s.strip() for s in re.split(r"\n---\n", src) if s.strip()]
+
+
+def titles() -> list[str]:
+    """The H1 title of every section after the cover, in order."""
+    return [next(l[2:].strip() for l in sec.splitlines() if l.startswith("# ")) for sec in sections()[1:]]
 
 
 def fix_links(html: str) -> str:
@@ -38,22 +58,15 @@ def fix_links(html: str) -> str:
     return re.sub(r'(href|src)="([^"]+)"', repl, html)
 
 
-parts = []
-for i, sec in enumerate(sections):
-    md.reset()
-    html = fix_links(md.convert(sec))
-    cls = "cover" if i == 0 else "section"
-    parts.append(f'<section class="{cls}">{html}</section>')
-
 CSS = """
 @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
 * { box-sizing: border-box; }
 body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1f2328; }
 section.section { page-break-before: always; }
 section.cover { display: flex; flex-direction: column; justify-content: center; min-height: 245mm; text-align: center; }
-section.cover h1 { font-size: 30pt; margin: 0 0 6mm; color: #0b3d91; letter-spacing: .5px; }
-section.cover p { font-size: 12pt; margin: 2mm 0; }
-section.cover table { margin: 10mm auto 6mm; font-size: 10.5pt; text-align: left; }
+section.cover h1 { font-size: 30pt; margin: 0 0 6mm; color: #0b3d91; letter-spacing: .5px; border: none; }
+section.cover p { font-size: 11pt; margin: 2mm 0; text-align: center; }
+section.cover table { margin: 8mm auto 6mm; font-size: 10.5pt; text-align: left; width: auto; }
 h1 { font-size: 17pt; color: #0b3d91; border-bottom: 2px solid #0b3d91; padding-bottom: 2mm; margin: 0 0 4mm; }
 h2 { font-size: 12.5pt; color: #0b3d91; margin: 6mm 0 2mm; page-break-after: avoid; }
 h3 { font-size: 11pt; margin: 4mm 0 1.5mm; page-break-after: avoid; }
@@ -71,42 +84,70 @@ pre code { background: none; padding: 0; }
 img { max-width: 100%; display: block; margin: 3mm auto; border: 1px solid #d8dee4; }
 a { color: #0b5cad; text-decoration: none; }
 strong { color: #111; }
+section.toc h1 { margin-bottom: 6mm; }
+table.toc { font-size: 10.5pt; }
+table.toc td { border: none; border-bottom: 1px dotted #b8c2d6; padding: 1.5mm 1mm; background: none !important; }
+table.toc tr.part td { font-weight: 700; color: #0b3d91; border-bottom: 2px solid #0b3d91; padding-top: 5mm; font-size: 11pt; }
+table.toc td.n { text-align: right; width: 18mm; color: #0b3d91; font-weight: 600; }
+table.toc tr.sub td:first-child { padding-left: 7mm; color: #333; }
 """
 
-html_doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Team Model Locker · Technical report</title><style>{CSS}</style></head>
-<body>{''.join(parts)}</body></html>"""
-html_path = WORK / "report.html"
-html_path.write_text(html_doc, encoding="utf-8")
 
-raw_pdf = WORK / "report-raw.pdf"
-subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--print-to-pdf-no-header",
-                f"--print-to-pdf={raw_pdf}", "--virtual-time-budget=5000", html_path.as_uri()],
-               check=True, capture_output=True, timeout=180)
+def render(toc_html: str | None = None) -> str:
+    parts = []
+    for i, sec in enumerate(sections()):
+        md.reset()
+        body = fix_links(md.convert(sec))
+        parts.append(f'<section class="{"cover" if i == 0 else "section"}">{body}</section>')
+        if i == 0 and toc_html:
+            parts.append(f'<section class="section toc">{toc_html}</section>')
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            f"<title>Team Model Locker · Technical report</title><style>{CSS}</style></head>"
+            f"<body>{''.join(parts)}</body></html>")
 
-# Page numbers and running footer (not on the cover)
-from io import BytesIO
-from pypdf import PdfReader, PdfWriter
-from reportlab.lib.pagesizes import A4
-from reportlab.pdfgen import canvas
 
-writer = PdfWriter(clone_from=str(raw_pdf))
-total = len(writer.pages)
-for idx, page in enumerate(writer.pages):
-    if idx == 0:
-        continue
+def print_pdf(html_doc: str, raw_pdf: pathlib.Path) -> pathlib.Path:
+    html_path = raw_pdf.with_suffix(".html")
+    html_path.write_text(html_doc, encoding="utf-8")
+    subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--print-to-pdf-no-header",
+                    f"--print-to-pdf={raw_pdf}", "--virtual-time-budget=5000", html_path.as_uri()],
+                   check=True, capture_output=True, timeout=180)
+    return raw_pdf
+
+
+def footer(page, text: str, number: int, total: int) -> None:
+    """Stamp a running footer and 'Page n of N' onto one pypdf page."""
+    from pypdf import PdfReader
+    from reportlab.pdfgen import canvas
+
     w, h = float(page.mediabox.width), float(page.mediabox.height)
     buf = BytesIO()
     c = canvas.Canvas(buf, pagesize=(w, h))
     c.setFont("Helvetica", 8)
     c.setFillColorRGB(0.42, 0.45, 0.5)
-    c.drawString(45, 28, "Team Model Locker  |  CSE363 Cloud Computing  |  Technical report")
-    c.drawRightString(w - 45, 28, f"Page {idx + 1} of {total}")
+    c.drawString(45, 28, text)
+    c.drawRightString(w - 45, 28, f"Page {number} of {total}")
     c.save()
     buf.seek(0)
     page.merge_page(PdfReader(buf).pages[0])
-writer.add_metadata({"/Title": "Team Model Locker - Technical report", "/Author": "Team Model Locker",
-                     "/Subject": "CSE363 Cloud Computing, Milestone C"})
-with open(OUT_PDF, "wb") as f:
-    writer.write(f)
-print(f"{OUT_PDF} pages={total}")
+
+
+def main() -> None:
+    from pypdf import PdfWriter
+
+    assemble()
+    raw_pdf = print_pdf(render(), WORK / "report-raw.pdf")
+    writer = PdfWriter(clone_from=str(raw_pdf))
+    total = len(writer.pages)
+    for idx, page in enumerate(writer.pages):
+        if idx:
+            footer(page, "Team Model Locker  |  CSE363 Cloud Computing  |  Technical report", idx + 1, total)
+    writer.add_metadata({"/Title": "Team Model Locker - Technical report", "/Author": "Team Model Locker",
+                         "/Subject": "CSE363 Cloud Computing, Milestone C"})
+    with open(OUT_PDF, "wb") as f:
+        writer.write(f)
+    print(f"{OUT_PDF} pages={total}")
+
+
+if __name__ == "__main__":
+    main()
