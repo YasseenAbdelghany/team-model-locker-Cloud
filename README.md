@@ -15,7 +15,7 @@
 
 **Before a live demo or the discussion:** follow [docs/operations/live-demo-setup.md](docs/operations/live-demo-setup.md) and run `bash scripts/demo/preflight.sh` on the instance; the [discussion run sheet](docs/operations/discussion-run-sheet.md) maps every line of the discussion rubric to a live command and a presenter.
 
-**Milestone B (technical checkpoint):** [docs/milestones/Milestone-B-Technical-Checkpoint.pdf](docs/milestones/Milestone-B-Technical-Checkpoint.pdf).
+**Milestone B (technical checkpoint):** [docs/milestones/Milestone-B-Technical-Checkpoint.docx](docs/milestones/Milestone-B-Technical-Checkpoint.docx) (Word, submitted), also as [PDF](docs/milestones/Milestone-B-Technical-Checkpoint.pdf).
 
 ---
 
