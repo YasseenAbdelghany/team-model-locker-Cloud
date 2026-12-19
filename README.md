@@ -461,6 +461,8 @@ runs by F1 and promote the winner"`.
 
 Demo video plan: [docs/bonus/demo-checklist.md](docs/bonus/demo-checklist.md).
 
+**Bonus submission document:** [docs/bonus/Bonus-AI-Agent-MCP-Submission.docx](docs/bonus/Bonus-AI-Agent-MCP-Submission.docx) (Word, 11 pages): grading map, self-check, architecture, tools, security, agent, deployment, Claude and Codex, video, reproduction.
+
 ## How we work
 
 - **Start with your sprint report** in [docs/team](docs/team/README.md): what you own, who you depend on, and the steps for both days.
