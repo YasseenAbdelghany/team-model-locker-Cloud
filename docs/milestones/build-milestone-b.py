@@ -39,7 +39,18 @@ def main() -> None:
     for i, sec in enumerate(sections):
         R.md.reset()
         parts.append(f'<section class="{"cover" if i == 0 else "section"}">{fix_links(R.md.convert(sec))}</section>')
-    css = R.CSS + "\nimg { max-height: 120mm; }\n"
+    css = R.CSS + """
+body, table, th, td { font-family: 'Times New Roman', Times, serif; }
+body { font-size: 11pt; line-height: 1.35; }
+table { font-size: 9.5pt; }
+code, pre { font-family: Consolas, 'Courier New', monospace; }
+img { max-height: 78mm; margin: 2mm auto; }
+.pair { display: flex; gap: 3mm; align-items: flex-start; page-break-inside: avoid; }
+.pair img { width: 49%; max-height: 95mm; object-fit: contain; margin: 0; }
+pre { font-size: 7.6pt; }
+.newpage { page-break-before: always; margin-top: 0; }
+h1 { font-size: 18pt; } h2 { font-size: 13pt; margin-top: 4mm; }
+"""
     doc = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Team Model Locker · Milestone B</title>'
            f"<style>{css}</style></head><body>{''.join(parts)}</body></html>")
     raw = R.print_pdf(doc, R.WORK / "milestone-b-raw.pdf")
@@ -47,7 +58,7 @@ def main() -> None:
     total = len(writer.pages)
     for i, page in enumerate(writer.pages):
         if i:
-            R.footer(page, "Team Model Locker  |  CSE363 Cloud Computing  |  Milestone B · Technical checkpoint", i + 1, total)
+            R.footer(page, "Team Model Locker  |  CSE363 Cloud Computing  |  Milestone B · Technical checkpoint", i + 1, total, font="Times-Roman")
     writer.add_metadata({"/Title": "Team Model Locker - Milestone B technical checkpoint",
                          "/Author": "Team Model Locker (CSE363 Cloud Computing)"})
     with open(OUT, "wb") as fh:

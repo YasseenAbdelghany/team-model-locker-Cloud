@@ -66,13 +66,9 @@ Built with `infra/network/create-network.sh` and `infra/ec2/launch-instance.sh` 
 
 **Bootstrap and host check:** SSH from the authorized source, Docker Compose v5.8.1 and buildx v0.39.1 installed by the user-data script, a metadata request without a token rejected (401), the instance acting as `assumed-role/LabRole`, no credentials file on disk.
 
-![SSH and Docker bootstrap](../evidence/milestone-b/2026-12-17_ec2-ssh-docker_yasseen.png)
+<div class="pair"><img src="../evidence/milestone-b/2026-12-17_ec2-ssh-docker_yasseen.png" alt="SSH and Docker bootstrap"><img src="../evidence/milestone-b/2026-12-17_host-check_yasseen.webp" alt="Host check"></div>
 
-![Host check](../evidence/milestone-b/2026-12-17_host-check_yasseen.webp)
-
----
-
-## 3 · Vertical slice: a request creates data and it is retrieved
+## 3 · Vertical slice: a request creates data and it is retrieved {: .newpage }
 
 Schema, synthetic seed and run endpoints by Ahmed (B-01, #3, commit [1c0b9b0](https://github.com/YasseenAbdelghany/team-model-locker-Cloud/commit/1c0b9b0)). The request reaches the API, the run is stored in PostgreSQL and read back.
 
@@ -98,7 +94,7 @@ $ psql … -c "SELECT id, name, dataset_version_id, checkpoint_version_id FROM r
 
 Full output: [2026-12-17_runs-vertical-slice_ahmed.txt](../evidence/milestone-b/2026-12-17_runs-vertical-slice_ahmed.txt).
 
-## 4 · Remaining access restrictions and technical risks
+## 4 · Remaining access restrictions and technical risks {: .newpage }
 
 What we identified at the checkpoint, the mitigation we planned, and where it stands now (the full register is [risk-register.md](../operations/risk-register.md)).
 

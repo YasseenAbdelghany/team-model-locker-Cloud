@@ -115,7 +115,7 @@ def print_pdf(html_doc: str, raw_pdf: pathlib.Path) -> pathlib.Path:
     return raw_pdf
 
 
-def footer(page, text: str, number: int, total: int) -> None:
+def footer(page, text: str, number: int, total: int, font: str = "Helvetica") -> None:
     """Stamp a running footer and 'Page n of N' onto one pypdf page."""
     from pypdf import PdfReader
     from reportlab.pdfgen import canvas
@@ -123,7 +123,7 @@ def footer(page, text: str, number: int, total: int) -> None:
     w, h = float(page.mediabox.width), float(page.mediabox.height)
     buf = BytesIO()
     c = canvas.Canvas(buf, pagesize=(w, h))
-    c.setFont("Helvetica", 8)
+    c.setFont(font, 8)
     c.setFillColorRGB(0.42, 0.45, 0.5)
     c.drawString(45, 28, text)
     c.drawRightString(w - 45, 28, f"Page {number} of {total}")
