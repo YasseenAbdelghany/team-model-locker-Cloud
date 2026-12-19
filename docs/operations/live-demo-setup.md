@@ -6,6 +6,8 @@ IP every session**, so the domain changes and steps B and C are needed every tim
 
 Never show `.env`, a token or the LLM key on screen. Every command below keeps them hidden.
 
+What to show live for each line of the discussion rubric, and who shows it: [discussion-run-sheet.md](discussion-run-sheet.md).
+
 ## A · AWS: bring the stack up (≈10 min)
 
 1. **Learner Lab → Start Lab** and wait for the green circle. The session lasts 4 hours; pressing **Start Lab** again

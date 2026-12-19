@@ -13,7 +13,9 @@
 
 **Final report for submission:** [docs/Team-Model-Locker-Final-Report-v2.pdf](docs/Team-Model-Locker-Final-Report-v2.pdf): Part I the technical report (main body within the brief's 5–10 pages, the bonus as Appendix G), Part II the evidence pack with every screenshot and what it proves. The full version with the bonus as report section 6 is kept unchanged as [docs/Team-Model-Locker-Final-Report.pdf](docs/Team-Model-Locker-Final-Report.pdf).
 
-**Before a live demo or the discussion:** follow [docs/operations/live-demo-setup.md](docs/operations/live-demo-setup.md) and run `bash scripts/demo/preflight.sh` on the instance.
+**Before a live demo or the discussion:** follow [docs/operations/live-demo-setup.md](docs/operations/live-demo-setup.md) and run `bash scripts/demo/preflight.sh` on the instance; the [discussion run sheet](docs/operations/discussion-run-sheet.md) maps every line of the discussion rubric to a live command and a presenter.
+
+**Milestone B (technical checkpoint):** [docs/milestones/Milestone-B-Technical-Checkpoint.pdf](docs/milestones/Milestone-B-Technical-Checkpoint.pdf).
 
 ---
 
