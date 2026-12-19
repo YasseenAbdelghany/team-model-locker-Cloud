@@ -36,6 +36,13 @@ aws s3api put-bucket-lifecycle-configuration --bucket "$BUCKET" --lifecycle-conf
     "NoncurrentVersionExpiration": {"NoncurrentDays": 30},
     "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 1}
   }]}'
+# CORS for the web dashboard: the browser PUTs the file straight to S3 with the presigned link and reads the
+# x-amz-version-id header to commit that exact version. Only the project's sslip.io names, only PUT and GET.
+aws s3api put-bucket-cors --bucket "$BUCKET" --cors-configuration '{
+  "CORSRules": [{
+    "AllowedOrigins": ["https://*.sslip.io"], "AllowedMethods": ["PUT", "GET"], "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["x-amz-version-id", "ETag"], "MaxAgeSeconds": 3000
+  }]}'
 
 grep -q '^S3_BUCKET=' "$IDS_FILE" 2>/dev/null || echo "S3_BUCKET=$BUCKET" >> "$IDS_FILE"
 
@@ -45,5 +52,6 @@ echo "Encryption : $(aws s3api get-bucket-encryption --bucket "$BUCKET" \
   --query 'ServerSideEncryptionConfiguration.Rules[0].ApplyServerSideEncryptionByDefault.SSEAlgorithm' --output text)"
 echo "Public     : $(aws s3api get-public-access-block --bucket "$BUCKET" \
   --query 'PublicAccessBlockConfiguration.[BlockPublicAcls,IgnorePublicAcls,BlockPublicPolicy,RestrictPublicBuckets]' --output text)"
+echo "CORS       : $(aws s3api get-bucket-cors --bucket "$BUCKET" --query 'CORSRules[0].AllowedOrigins' --output text)"
 echo
 echo "S3_BUCKET=$BUCKET   <- put this in the EC2 .env"

@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Model Locker</title>
+<style>
+:root {
+  --navy: #14213D; --navy-2: #1F2E52; --ink: #1F2937; --muted: #6B7280; --line: #E3E8F0; --bg: #F5F7FB;
+  --card: #FFFFFF; --accent: #C2570C; --accent-soft: #FDF1E8; --green: #0B6E4F; --green-soft: #E6F4EE;
+  --amber: #A16207; --amber-soft: #FEF6E0; --red: #B42318; --red-soft: #FDECEA; --blue: #1D4ED8; --blue-soft: #EAF0FD;
+  --radius: 12px; --shadow: 0 1px 2px rgba(20,33,61,.06), 0 4px 16px rgba(20,33,61,.06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+button, input, select { font: inherit; }
+a { color: var(--blue); text-decoration: none; }
+code, .mono { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: 12.5px; }
+.hidden { display: none !important; }
+
+/* Top bar */
+header.top { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 10; }
+.top .inner { max-width: 1240px; margin: 0 auto; padding: 0 24px; height: 60px; display: flex; align-items: center; gap: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: .2px; white-space: nowrap; }
+.brand .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; font-size: 15px; }
+nav.tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 1080px) { .top .inner { flex-wrap: wrap; height: auto; padding: 10px 24px 0; row-gap: 6px; }
+  .brand { flex: 1; } nav.tabs { order: 3; flex-basis: 100%; padding-bottom: 8px; } }
+nav.tabs button { background: none; border: 0; color: #C9D3E3; padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+nav.tabs button:hover { color: #fff; background: rgba(255,255,255,.07); }
+nav.tabs button.on { color: #fff; background: var(--navy-2); box-shadow: inset 0 -2px 0 var(--accent); }
+.status { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.top .pill.ok { background: rgba(11,110,79,.25); color: #7EE2B8; }
+.top .pill.bad { background: rgba(180,35,24,.3); color: #FFB4AB; }
+.top .pill.wait { background: rgba(255,255,255,.1); color: #C9D3E3; }
+.user { color: #E5EAF3; font-size: 13px; }
+.user b { color: #fff; }
+.role { margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.role.lead { background: var(--accent); color: #fff; } .role.member { background: #33466F; color: #E5EAF3; }
+.link-btn { background: none; border: 1px solid #33466F; color: #E5EAF3; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.link-btn:hover { border-color: #fff; }
+
+main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.page-head h1 { margin: 0; font-size: 24px; color: var(--navy); }
+.page-head p { margin: 4px 0 0; color: var(--muted); }
+
+/* Cards and grids */
+.grid { display: grid; gap: 16px; }
+.g4 { grid-template-columns: repeat(4, 1fr); } .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); }
+.side { grid-template-columns: 320px 1fr; }
+@media (max-width: 960px) { .g4 { grid-template-columns: 1fr 1fr; } .g2, .g3, .side { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card .hd { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card .hd h2 { margin: 0; font-size: 15px; color: var(--navy); }
+.card .hd .sub { color: var(--muted); font-size: 12.5px; }
+.card .bd { padding: 16px 18px; }
+.kpi .bd { display: flex; flex-direction: column; gap: 2px; }
+.kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; font-weight: 600; }
+.kpi .value { font-size: 30px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+.kpi .hint { color: var(--muted); font-size: 12.5px; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 600; padding: 10px 14px; background: #FAFBFD; border-bottom: 1px solid var(--line); }
+td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tbody tr.click { cursor: pointer; } tbody tr.click:hover td { background: #F8FAFE; }
+tr.sel td { background: var(--blue-soft) !important; }
+table.compact td { white-space: nowrap; }
+table.compact td .note { white-space: normal; max-width: 170px; }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.b-committed { background: var(--green-soft); color: var(--green); }
+.b-pending { background: var(--amber-soft); color: var(--amber); }
+.b-failed { background: var(--red-soft); color: var(--red); }
+.b-dataset { background: var(--blue-soft); color: var(--blue); }
+.b-checkpoint { background: var(--accent-soft); color: var(--accent); }
+.rank { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 700; background: #EEF1F6; color: var(--navy); }
+.rank.r1 { background: var(--accent); color: #fff; }
+
+/* Forms and buttons */
+label.f { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+input, select { border: 1px solid #D5DCE7; border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--ink); min-width: 0; }
+input:focus, select:focus { outline: 2px solid #BFD2FB; border-color: var(--blue); }
+.row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 140px; }
+.btn { border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; background: var(--navy); color: #fff; white-space: nowrap; }
+.btn:hover { background: var(--navy-2); }
+.btn.accent { background: var(--accent); } .btn.accent:hover { background: #A84A09; }
+.btn.ghost { background: #fff; color: var(--navy); border: 1px solid #D5DCE7; }
+.btn.ghost:hover { border-color: var(--navy); }
+.btn.sm { padding: 5px 10px; font-size: 12.5px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.seg { display: inline-flex; background: #EEF1F6; border-radius: 8px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 12.5px; }
+.seg button.on { background: #fff; color: var(--navy); box-shadow: var(--shadow); }
+
+/* Lists */
+.list { display: flex; flex-direction: column; }
+.list button { text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.list button:hover { background: #F8FAFE; }
+.list button.on { background: var(--blue-soft); box-shadow: inset 3px 0 0 var(--blue); }
+.list .name { font-weight: 600; color: var(--navy); }
+.list .meta { color: var(--muted); font-size: 12px; }
+
+/* Steps (workflows) */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.steps.three { grid-template-columns: repeat(3, 1fr); }
+.step { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #FBFCFE; }
+.step .n { width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.step b { display: block; color: var(--navy); }
+.step span { color: var(--muted); font-size: 12.5px; }
+.step.done { border-color: #A7DCC5; background: var(--green-soft); } .step.done .n { background: var(--green); }
+.step.run { border-color: #F3C9A6; background: var(--accent-soft); } .step.run .n { background: var(--accent); }
+.step.err { border-color: #F5B5AE; background: var(--red-soft); } .step.err .n { background: var(--red); }
+
+/* Release timeline */
+.release { display: grid; grid-template-columns: 14px 1fr; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.release:last-child { border-bottom: 0; }
+.release .mark { width: 12px; height: 12px; border-radius: 50%; background: #C9D3E3; margin-top: 5px; }
+.release.current .mark { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.release h3 { margin: 0 0 2px; font-size: 15px; color: var(--navy); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Drawer, toast, sign-in */
+.drawer { position: fixed; inset: 0 0 0 auto; width: min(460px, 100%); background: #fff; box-shadow: -8px 0 30px rgba(20,33,61,.18); z-index: 30; display: flex; flex-direction: column; }
+.drawer .hd { padding: 18px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.drawer .bd { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.scrim { position: fixed; inset: 0; background: rgba(20,33,61,.35); z-index: 25; }
+.x { background: none; border: 0; font-size: 22px; cursor: pointer; color: var(--muted); line-height: 1; }
+#toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 40; }
+.toast { background: var(--navy); color: #fff; padding: 11px 16px; border-radius: 10px; box-shadow: var(--shadow); max-width: 420px; font-size: 13.5px; border-left: 4px solid var(--green); }
+.toast.err { border-left-color: #FF6B5E; }
+.signin { min-height: calc(100vh - 60px); display: grid; place-items: center; padding: 24px; }
+.signin .card { width: min(440px, 100%); }
+.signin h1 { margin: 0 0 6px; font-size: 22px; color: var(--navy); }
+.signin p { margin: 0 0 18px; color: var(--muted); }
+.note { font-size: 12.5px; color: var(--muted); }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #EEF1F6; font-size: 12px; margin: 2px 4px 2px 0; }
+.check { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.check:last-child { border-bottom: 0; }
+.check .what { flex: 1; } .check .what b { display: block; color: var(--navy); } .check .what span { color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <div class="brand"><div class="logo" aria-hidden="true">◆</div>Team Model Locker</div>
+    <nav class="tabs hidden" id="tabs" aria-label="Sections">
+      <button data-tab="overview" class="on">Overview</button>
+      <button data-tab="artifacts">Artifacts</button>
+      <button data-tab="runs">Runs &amp; leaderboard</button>
+      <button data-tab="releases">Releases</button>
+      <button data-tab="system">System</button>
+    </nav>
+    <div class="status">
+      <span class="pill wait" id="health"><span class="dot"></span>Checking…</span>
+      <span class="user hidden" id="who"></span>
+      <button class="link-btn hidden" id="signout">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<!-- Sign in -->
+<section class="signin" id="signin">
+  <div class="card"><div class="bd" style="padding:28px">
+    <h1>Sign in</h1>
+    <p>Paste your personal access token. It is kept only in this browser tab and sent as <code>Authorization: Bearer</code>.</p>
+    <form id="signin-form" class="grid" style="gap:14px">
+      <label class="f">Access token<input id="token" type="password" autocomplete="off" required placeholder="member or lead token"></label>
+      <button class="btn accent" type="submit">Sign in</button>
+      <p class="note" style="margin:0">Members upload artifacts and log runs. Only a lead can promote a release.</p>
+    </form>
+  </div></div>
+</section>
+
+<main id="app" class="hidden">
+  <!-- Overview -->
+  <section data-page="overview">
+    <div class="page-head"><div><h1>Overview</h1><p>Every dataset and checkpoint version is kept, and every score points to the exact files behind it.</p></div></div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card kpi"><div class="bd"><span class="label">Datasets</span><span class="value" id="k-datasets">–</span><span class="hint" id="k-datasets-h"></span></div></div>
+      <div class="card kpi"><div class="bd"><span class="label">Checkpoints</span><span class="value" id="k-checkpoints">–</span><span class="hint" id="k-checkpoints-h"></span></div></div>
+      <div class="card kpi"><div class="bd"><span class="label">Runs</span><span class="value" id="k-runs">–</span><span class="hint">logged on committed versions</span></div></div>
+      <div class="card kpi"><div class="bd"><span class="label">Releases</span><span class="value" id="k-releases">–</span><span class="hint">promoted by a lead</span></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><div class="hd"><h2>Current release</h2><span class="sub">the model the team hands in</span></div><div class="bd" id="current-release"></div></div>
+      <div class="card"><div class="hd"><h2>Recent runs</h2><span class="sub">newest first</span></div><div class="table-wrap"><table class="compact"><thead><tr><th>Run</th><th>Dataset</th><th>Metrics</th></tr></thead><tbody id="recent-runs"></tbody></table></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><div class="hd"><h2>Workflow 1 · Versioned artifacts</h2></div><div class="bd"><div class="steps">
+        <div class="step"><div class="n">1</div><b>Request</b><span>name, size and SHA-256 → pending + 15-min upload link</span></div>
+        <div class="step"><div class="n">2</div><b>Upload</b><span>bytes go straight to S3, not through the API</span></div>
+        <div class="step"><div class="n">3</div><b>Commit</b><span>exact S3 version, size and SHA-256 checked</span></div>
+        <div class="step"><div class="n">4</div><b>Retrieve</b><span>history, exact-version link, restore</span></div>
+      </div></div></div>
+      <div class="card"><div class="hd"><h2>Workflow 2 · Reproducible runs</h2></div><div class="bd"><div class="steps three">
+        <div class="step"><div class="n">1</div><b>Log</b><span>a run on one committed dataset and checkpoint version</span></div>
+        <div class="step"><div class="n">2</div><b>Rank</b><span>leaderboard on exactly one dataset version</span></div>
+        <div class="step"><div class="n">3</div><b>Promote</b><span>lead only; pins the exact checkpoint version</span></div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <!-- Artifacts -->
+  <section data-page="artifacts" class="hidden">
+    <div class="page-head"><div><h1>Artifacts</h1><p>Workflow 1: upload a new version, browse the history, download one exact version or restore an old one.</p></div>
+      <div class="seg" id="kind-filter"><button data-kind="" class="on">All</button><button data-kind="dataset">Datasets</button><button data-kind="checkpoint">Checkpoints</button></div></div>
+    <div class="grid side">
+      <div class="card"><div class="hd"><h2>Artifacts</h2><span class="sub" id="art-count"></span></div><div class="list" id="art-list"></div></div>
+      <div class="grid" style="gap:16px; align-content:start">
+        <div class="card"><div class="hd"><div><h2 id="ver-title">Select an artifact</h2><span class="sub" id="ver-sub">its version history appears here</span></div></div>
+          <div class="table-wrap"><table class="compact"><thead><tr><th>Version</th><th>Status</th><th>File</th><th>Size</th><th>SHA-256</th><th>By</th><th>Created</th><th></th></tr></thead><tbody id="ver-rows"><tr><td colspan="8" class="empty">No artifact selected</td></tr></tbody></table></div></div>
+        <div class="card"><div class="hd"><h2>Upload a new version</h2><span class="sub">same name again = a new version, never an overwrite</span></div><div class="bd">
+          <form id="upload-form" class="grid" style="gap:14px">
+            <div class="row">
+              <label class="f" style="max-width:170px">Kind<select id="up-kind"><option value="dataset">dataset</option><option value="checkpoint">checkpoint</option></select></label>
+              <label class="f">Name<input id="up-name" required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,99}" placeholder="e.g. demo-reviews"></label>
+              <label class="f">File<input id="up-file" type="file" required></label>
+              <div style="flex:0"><button class="btn accent" type="submit">Upload</button></div>
+            </div>
+            <div class="steps" id="up-steps">
+              <div class="step" data-s="hash"><div class="n">1</div><b>SHA-256</b><span>computed in the browser</span></div>
+              <div class="step" data-s="request"><div class="n">2</div><b>Request</b><span>pending record + upload link</span></div>
+              <div class="step" data-s="put"><div class="n">3</div><b>Upload to S3</b><span>direct PUT, version id returned</span></div>
+              <div class="step" data-s="commit"><div class="n">4</div><b>Commit</b><span>verified by the API</span></div>
+            </div>
+            <p class="note" style="margin:0">Use another name than <code>sentiment-reviews</code> during a demo, so its newest version keeps its runs.</p>
+          </form>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Runs and leaderboard -->
+  <section data-page="runs" class="hidden">
+    <div class="page-head"><div><h1>Runs &amp; leaderboard</h1><p>Workflow 2: runs are ranked on exactly one dataset version; a lead promotes the winner.</p></div></div>
+    <div class="card" style="margin-bottom:16px"><div class="bd"><div class="row">
+      <label class="f">Dataset<select id="lb-dataset"></select></label>
+      <label class="f">Version (committed)<select id="lb-version"></select></label>
+      <label class="f" style="max-width:170px">Metric<select id="lb-metric"><option>f1</option><option>accuracy</option><option>precision</option><option>recall</option><option>auc</option><option>loss</option></select></label>
+      <label class="f" style="max-width:170px">Order<select id="lb-order"><option value="desc">highest first</option><option value="asc">lowest first</option></select></label>
+    </div></div></div>
+    <div class="grid" style="grid-template-columns: 1fr; gap:16px">
+      <div class="card"><div class="hd"><div><h2 id="lb-title">Leaderboard</h2><span class="sub">click a run for its exact files</span></div></div>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>#</th><th>Run</th><th id="lb-metric-h">f1</th><th>Checkpoint</th><th>By</th><th>Logged</th><th></th></tr></thead><tbody id="lb-rows"></tbody></table></div></div>
+      <div class="card"><div class="hd"><h2>Log a run</h2><span class="sub">on the dataset version selected above</span></div><div class="bd">
+        <form id="run-form" class="row">
+          <label class="f">Run name<input id="run-name" required maxlength="100" placeholder="e.g. distilbert-v3"></label>
+          <label class="f">Checkpoint<select id="run-ckpt"></select></label>
+          <label class="f" style="max-width:140px">f1<input id="run-f1" type="number" step="0.0001" min="0" max="1" required placeholder="0.90"></label>
+          <label class="f" style="max-width:140px">accuracy<input id="run-acc" type="number" step="0.0001" min="0" max="1" placeholder="0.92"></label>
+          <div style="flex:0"><button class="btn" type="submit">Log run</button></div>
+        </form>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- Releases -->
+  <section data-page="releases" class="hidden">
+    <div class="page-head"><div><h1>Releases</h1><p>Each release is pinned to one exact checkpoint version and the run that produced it.</p></div></div>
+    <div class="card"><div id="release-list"></div></div>
+  </section>
+
+  <!-- System -->
+  <section data-page="system" class="hidden">
+    <div class="page-head"><div><h1>System</h1><p>Live checks of this deployment and how it is built.</p></div><button class="btn ghost" id="recheck">Run checks again</button></div>
+    <div class="grid g2">
+      <div class="card"><div class="hd"><h2>Live checks</h2><span class="sub" id="sys-host"></span></div><div class="bd" id="sys-checks"></div></div>
+      <div class="card"><div class="hd"><h2>Deployment</h2><span class="sub">AWS Academy Learner Lab · us-east-1</span></div><div class="bd">
+        <dl class="kv">
+          <dt>Compute</dt><dd>EC2 <b>t3.small</b>, Amazon Linux 2023, IMDSv2, LabRole instance profile</dd>
+          <dt>Network</dt><dd>Custom VPC 10.20.0.0/16, public subnet + private subnet, S3 gateway endpoint</dd>
+          <dt>Firewall</dt><dd>Only 443 and 80 public; SSH from one /32; no rule for 5432 or 8000</dd>
+          <dt>Containers</dt><dd>Caddy (HTTPS) → FastAPI (non-root) → PostgreSQL 16 on an internal network</dd>
+          <dt>Database files</dt><dd>EBS gp3 volume at <code>/data</code>, snapshotted</dd>
+          <dt>Artifact bytes</dt><dd>Private S3 bucket: versioning, Block Public Access, SSE-S3, 15-min presigned links</dd>
+          <dt>Bonus</dt><dd>MCP server at <code>/mcp</code> (Streamable HTTP, bearer token) for the agent, Claude and Codex</dd>
+        </dl>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap">
+          <a class="btn ghost sm" href="/docs" target="_blank" rel="noopener">API documentation</a>
+          <a class="btn ghost sm" href="https://github.com/YasseenAbdelghany/team-model-locker-Cloud" target="_blank" rel="noopener">Repository</a>
+        </div>
+      </div></div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer hidden" id="drawer" aria-label="Run details">
+  <div class="hd"><h2 id="dr-title" style="margin:0;font-size:17px;color:var(--navy)">Run</h2><button class="x" id="dr-close" aria-label="Close">×</button></div>
+  <div class="bd" id="dr-body"></div>
+</aside>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const state = { token: null, me: null, artifacts: [], kind: "", selArtifact: null };
+
+// ---------- DOM helpers (text only: never innerHTML with data) ----------
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) n.append(k instanceof Node ? k : String(k));
+  return n;
+}
+const fill = (node, ...kids) => { node.replaceChildren(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false)); };
+const emptyRow = (cols, text) => el("tr", {}, el("td", { colspan: cols, class: "empty" }, text));
+const badge = (cls, text) => el("span", { class: `badge b-${cls}` }, text);
+const short = (s, n = 10) => (s && s.length > n ? s.slice(0, n) + "…" : s || "–");
+const fmtSize = (b) => b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`;
+const fmtTime = (t) => t ? new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "–";
+const metricsText = (m) => Object.entries(m || {}).map(([k, v]) => `${k} ${Number(v).toFixed(2)}`).join(" · ");
+function toast(msg, err = false) {
+  const t = el("div", { class: "toast" + (err ? " err" : "") }, msg);
+  $("#toasts").append(t); setTimeout(() => t.remove(), err ? 6500 : 4000);
+}
+
+// ---------- API ----------
+async function api(method, path, body) {
+  const headers = { Accept: "application/json" };
+  if (state.token) headers.Authorization = "Bearer " + state.token;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  let data = null;
+  try { data = await res.json(); } catch (_) { /* empty body */ }
+  if (!res.ok) {
+    let detail = data && data.detail;
+    if (Array.isArray(detail)) detail = detail.map((d) => d.msg).join("; ");
+    const e = new Error(detail || `HTTP ${res.status}`); e.status = res.status; e.data = data; throw e;
+  }
+  return data;
+}
+
+// ---------- Health ----------
+async function health() {
+  const pill = $("#health");
+  try {
+    const r = await fetch("/health", { cache: "no-store" });
+    const ok = r.ok;
+    pill.className = "pill " + (ok ? "ok" : "bad");
+    fill(pill, el("span", { class: "dot" }), ok ? "System healthy" : "Database unreachable");
+    return { ok, code: r.status };
+  } catch (_) {
+    pill.className = "pill bad"; fill(pill, el("span", { class: "dot" }), "API unreachable");
+    return { ok: false, code: 0 };
+  }
+}
+
+// ---------- Sign in ----------
+async function signIn(token) {
+  state.token = token;
+  try {
+    state.me = await api("GET", "/me");
+  } catch (e) {
+    state.token = null; sessionStorage.removeItem("tml_token");
+    throw e;
+  }
+  sessionStorage.setItem("tml_token", token);
+  fill($("#who"), "Signed in as ", el("b", {}, state.me.username), el("span", { class: "role " + state.me.role }, state.me.role));
+  ["#who", "#signout", "#tabs", "#app"].forEach((s) => $(s).classList.remove("hidden"));
+  $("#signin").classList.add("hidden");
+  show("overview");
+}
+function signOut() {
+  state.token = null; state.me = null; sessionStorage.removeItem("tml_token");
+  ["#who", "#signout", "#tabs", "#app"].forEach((s) => $(s).classList.add("hidden"));
+  $("#signin").classList.remove("hidden"); $("#token").value = "";
+}
+$("#signin-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  try { await signIn($("#token").value.trim()); }
+  catch (e) { toast(e.status === 401 ? "That token is not valid." : `Sign-in failed: ${e.message}`, true); }
+});
+$("#signout").addEventListener("click", signOut);
+
+// ---------- Tabs ----------
+function show(tab) {
+  $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  $$("[data-page]").forEach((p) => p.classList.toggle("hidden", p.dataset.page !== tab));
+  ({ overview: loadOverview, artifacts: loadArtifacts, runs: loadRunsPage, releases: loadReleases, system: loadSystem })[tab]();
+}
+$$("#tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
+
+async function getArtifacts(kind = "") {
+  return api("GET", "/artifacts" + (kind ? `?kind=${encodeURIComponent(kind)}` : ""));
+}
+
+// ---------- Overview ----------
+async function loadOverview() {
+  try {
+    const [arts, runs, rels] = await Promise.all([getArtifacts(), api("GET", "/runs?limit=100"), api("GET", "/releases?limit=100")]);
+    const ds = arts.filter((a) => a.kind === "dataset"), ck = arts.filter((a) => a.kind === "checkpoint");
+    $("#k-datasets").textContent = ds.length; $("#k-checkpoints").textContent = ck.length;
+    $("#k-datasets-h").textContent = `${ds.reduce((s, a) => s + a.versions, 0)} versions kept`;
+    $("#k-checkpoints-h").textContent = `${ck.reduce((s, a) => s + a.versions, 0)} versions kept`;
+    $("#k-runs").textContent = runs.length >= 100 ? "100+" : runs.length;
+    $("#k-releases").textContent = rels.length >= 100 ? "100+" : rels.length;
+    const cur = rels[0];
+    fill($("#current-release"), cur ? el("div", {},
+      el("div", { style: "display:flex;align-items:center;gap:10px;margin-bottom:10px" },
+        el("span", { style: "font-size:20px;font-weight:700;color:var(--navy)" }, cur.run_name), badge("committed", "released")),
+      el("dl", { class: "kv" },
+        el("dt", {}, "Metrics"), el("dd", {}, metricsText(cur.metrics)),
+        el("dt", {}, "Dataset"), el("dd", {}, `${cur.dataset_version.artifact} v${cur.dataset_version.version}`),
+        el("dt", {}, "Checkpoint"), el("dd", {}, `${cur.checkpoint_version.artifact} v${cur.checkpoint_version.version}`),
+        el("dt", {}, "S3 version"), el("dd", { class: "mono" }, cur.checkpoint_version.s3_version_id || "–"),
+        el("dt", {}, "Promoted"), el("dd", {}, `${cur.promoted_by} · ${fmtTime(cur.promoted_at)}`))) :
+      el("p", { class: "empty" }, "No release yet. A lead promotes one from the leaderboard."));
+    fill($("#recent-runs"), runs.length ? runs.slice(0, 6).map((r) => el("tr", { class: "click", onclick: () => openRun(r.id) },
+      el("td", {}, el("b", {}, r.name)), el("td", {}, `${r.dataset_version.artifact} v${r.dataset_version.version}`),
+      el("td", { class: "note" }, metricsText(r.metrics)))) : emptyRow(3, "No runs yet"));
+  } catch (e) { toast(`Could not load the overview: ${e.message}`, true); }
+}
+
+// ---------- Artifacts ----------
+$$("#kind-filter button").forEach((b) => b.addEventListener("click", () => {
+  $$("#kind-filter button").forEach((x) => x.classList.toggle("on", x === b));
+  state.kind = b.dataset.kind; loadArtifacts();
+}));
+async function loadArtifacts() {
+  try {
+    state.artifacts = await getArtifacts(state.kind);
+    $("#art-count").textContent = `${state.artifacts.length} total`;
+    fill($("#art-list"), state.artifacts.length ? state.artifacts.map((a) => el("button", {
+      class: state.selArtifact === a.id ? "on" : "", onclick: () => selectArtifact(a.id) },
+      el("div", {}, el("div", { class: "name" }, a.name), el("div", { class: "meta" },
+        `${a.versions} version${a.versions === 1 ? "" : "s"} · latest committed ${a.latest_committed_version ? "v" + a.latest_committed_version : "none"}`)),
+      badge(a.kind, a.kind))) : el("div", { class: "empty" }, "No artifacts yet"));
+    if (state.selArtifact) await loadVersions();
+  } catch (e) { toast(`Could not load artifacts: ${e.message}`, true); }
+}
+async function selectArtifact(id) {
+  state.selArtifact = id;
+  $$("#art-list button").forEach((b, i) => b.classList.toggle("on", state.artifacts[i] && state.artifacts[i].id === id));
+  await loadVersions();
+}
+async function loadVersions() {
+  const a = state.artifacts.find((x) => x.id === state.selArtifact);
+  if (!a) return;
+  $("#ver-title").textContent = a.name; $("#ver-sub").textContent = `${a.kind} · newest first, failed versions included`;
+  try {
+    const vers = await api("GET", `/artifacts/${a.id}/versions`);
+    fill($("#ver-rows"), vers.length ? vers.map((v) => el("tr", {},
+      el("td", {}, el("b", {}, `v${v.version}`), v.restored_from_version_id ? el("div", { class: "note" }, "restored") : null),
+      el("td", {}, badge(v.status, v.status), v.failure_reason ? el("div", { class: "note", title: v.failure_reason }, short(v.failure_reason, 28)) : null),
+      el("td", {}, v.filename), el("td", {}, fmtSize(v.size_bytes)),
+      el("td", { class: "mono", title: v.sha256 }, short(v.sha256, 8)),
+      el("td", {}, v.created_by || "seed"), el("td", { class: "note" }, fmtTime(v.created_at)),
+      el("td", { style: "white-space:nowrap" }, v.status === "committed" ? [
+        el("button", { class: "btn ghost sm", onclick: () => download(v) }, "Download"), " ",
+        el("button", { class: "btn ghost sm", onclick: () => restore(v) }, "Restore")] : null))) : emptyRow(8, "No versions"));
+  } catch (e) { toast(`Could not load versions: ${e.message}`, true); }
+}
+async function download(v) {
+  try {
+    const d = await api("GET", `/artifact-versions/${v.id}/download`);
+    window.open(d.download_url, "_blank", "noopener");
+    toast(`Link for ${v.artifact} v${v.version} opened (valid ${Math.round(d.expires_in / 60)} min, this exact S3 version).`);
+  } catch (e) { toast(`Download failed: ${e.message}`, true); }
+}
+async function restore(v) {
+  try {
+    const n = await api("POST", `/artifact-versions/${v.id}/restore`);
+    toast(`v${v.version} restored as the newest version, v${n.version}. History kept.`);
+    await loadArtifacts();
+  } catch (e) { toast(`Restore failed: ${e.message}`, true); }
+}
+function setStep(name, cls) {
+  $$("#up-steps .step").forEach((s) => { if (s.dataset.s === name) s.className = "step " + (cls || ""); });
+}
+$("#upload-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const file = $("#up-file").files[0]; if (!file) return;
+  const btn = ev.submitter; btn.disabled = true;
+  ["hash", "request", "put", "commit"].forEach((s) => setStep(s, ""));
+  let stage = "hash";
+  try {
+    setStep("hash", "run");
+    const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    setStep("hash", "done"); stage = "request"; setStep("request", "run");
+    const filename = file.name.replace(/[^A-Za-z0-9._-]/g, "_").replace(/^[._-]+/, "").slice(0, 200) || "file.bin";
+    const created = await api("POST", "/artifact-versions", { kind: $("#up-kind").value, name: $("#up-name").value.trim(), filename, size_bytes: file.size, sha256: sha });
+    setStep("request", "done"); stage = "put"; setStep("put", "run");
+    const put = await fetch(created.upload_url, { method: "PUT", body: file });
+    if (!put.ok) throw new Error(`S3 answered ${put.status}`);
+    const s3v = put.headers.get("x-amz-version-id");
+    if (!s3v) throw new Error("S3 did not expose x-amz-version-id: the bucket's CORS rule is missing (see infra/storage/s3-setup.sh)");
+    setStep("put", "done"); stage = "commit"; setStep("commit", "run");
+    const v = await api("POST", `/artifact-versions/${created.id}/commit`, { s3_version_id: s3v });
+    setStep("commit", "done");
+    toast(`${v.artifact} v${v.version} committed: size and SHA-256 verified on the exact S3 version.`);
+    state.kind = ""; $$("#kind-filter button").forEach((x) => x.classList.toggle("on", x.dataset.kind === ""));
+    state.selArtifact = v.artifact_id; await loadArtifacts();
+  } catch (e) {
+    setStep(stage, "err");
+    const msg = e instanceof TypeError ? "the browser could not reach S3 (CORS rule missing on the bucket?)" : e.message;
+    toast(`Upload stopped at ${stage}: ${msg}`, true);
+  } finally { btn.disabled = false; }
+});
+
+// ---------- Runs & leaderboard ----------
+async function committedVersions(artifact) {
+  const vers = await api("GET", `/artifacts/${artifact.id}/versions`);
+  return vers.filter((v) => v.status === "committed");
+}
+async function loadRunsPage() {
+  try {
+    const [ds, ck] = await Promise.all([getArtifacts("dataset"), getArtifacts("checkpoint")]);
+    const dsSel = $("#lb-dataset"), keep = dsSel.value;
+    fill(dsSel, ds.filter((a) => a.latest_committed_version).map((a) => el("option", { value: a.id }, a.name)));
+    if (keep && [...dsSel.options].some((o) => o.value === keep)) dsSel.value = keep;
+    else { const s = [...dsSel.options].find((o) => o.textContent === "sentiment-reviews"); if (s) dsSel.value = s.value; }
+    fill($("#lb-rows"), emptyRow(7, "Loading…"));
+    const [, ckVers] = await Promise.all([loadDatasetVersions(),
+      Promise.all(ck.map((a) => committedVersions(a).then((vs) => vs.map((v) => [a, v]))))]);
+    const opts = ckVers.flat().map(([a, v]) => el("option", { value: v.id }, `${a.name} v${v.version}`));
+    fill($("#run-ckpt"), opts.length ? opts : [el("option", { value: "" }, "no committed checkpoint")]);
+  } catch (e) { toast(`Could not load runs: ${e.message}`, true); }
+}
+async function loadDatasetVersions() {
+  const id = $("#lb-dataset").value;
+  if (!id) { fill($("#lb-version")); fill($("#lb-rows"), emptyRow(7, "No committed dataset yet")); return; }
+  const vers = await committedVersions({ id });
+  fill($("#lb-version"), vers.map((v) => el("option", { value: v.id }, `v${v.version}${v === vers[0] ? " (newest)" : ""}`)));
+  await loadLeaderboard();
+}
+async function loadLeaderboard() {
+  const dv = $("#lb-version").value, metric = $("#lb-metric").value, order = $("#lb-order").value;
+  $("#lb-metric-h").textContent = metric;
+  if (!dv) { fill($("#lb-rows"), emptyRow(7, "Select a dataset version")); return; }
+  try {
+    const lb = await api("GET", `/leaderboard?dataset_version_id=${dv}&metric=${encodeURIComponent(metric)}&order=${order}&limit=20`);
+    $("#lb-title").textContent = `Leaderboard · ${lb.dataset_version.artifact} v${lb.dataset_version.version}`;
+    const lead = state.me && state.me.role === "lead";
+    fill($("#lb-rows"), lb.runs.length ? lb.runs.map((r) => el("tr", { class: "click", onclick: (e) => { if (!e.target.closest("button")) openRun(r.run_id); } },
+      el("td", {}, el("span", { class: "rank" + (r.rank === 1 ? " r1" : "") }, r.rank)),
+      el("td", {}, el("b", {}, r.run_name)), el("td", {}, el("b", {}, Number(r.value).toFixed(4))),
+      el("td", {}, `${r.checkpoint_version.artifact} v${r.checkpoint_version.version}`),
+      el("td", {}, r.created_by || "–"), el("td", { class: "note" }, fmtTime(r.created_at)),
+      el("td", {}, el("button", { class: "btn sm " + (lead ? "accent" : "ghost"), title: lead ? "Make this the team's release" : "Only a lead can promote",
+        onclick: () => promote(r) }, "Promote")))) : emptyRow(7, `No runs report ${metric} on this version`));
+  } catch (e) { toast(`Leaderboard failed: ${e.message}`, true); }
+}
+["#lb-metric", "#lb-order", "#lb-version"].forEach((s) => $(s).addEventListener("change", loadLeaderboard));
+$("#lb-dataset").addEventListener("change", loadDatasetVersions);
+async function promote(r) {
+  try {
+    const rel = await api("POST", "/releases", { run_id: r.run_id, note: `Promoted from the dashboard: best ${$("#lb-metric").value} on this version` });
+    toast(`${rel.run_name} is now the release, pinned to ${rel.checkpoint_version.artifact} v${rel.checkpoint_version.version}.`);
+  } catch (e) {
+    toast(e.status === 403 ? "403 Forbidden: only a team lead can promote a release." : `Promotion failed: ${e.message}`, true);
+  }
+}
+$("#run-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const metrics = { f1: Number($("#run-f1").value) };
+  if ($("#run-acc").value !== "") metrics.accuracy = Number($("#run-acc").value);
+  try {
+    const r = await api("POST", "/runs", { name: $("#run-name").value.trim(), dataset_version_id: $("#lb-version").value,
+      checkpoint_version_id: $("#run-ckpt").value, metrics });
+    toast(`Run ${r.name} logged on ${r.dataset_version.artifact} v${r.dataset_version.version}.`);
+    ev.target.reset(); await loadLeaderboard();
+  } catch (e) { toast(`Run not logged: ${e.message}`, true); }
+});
+
+async function openRun(id) {
+  try {
+    const r = await api("GET", `/runs/${id}`);
+    $("#dr-title").textContent = r.name;
+    const ref = (label, v) => el("div", { class: "card" }, el("div", { class: "bd" }, el("div", { class: "label note", style: "text-transform:uppercase;font-weight:600;letter-spacing:.5px" }, label),
+      el("div", { style: "font-weight:700;color:var(--navy);font-size:15px" }, `${v.artifact} v${v.version}`),
+      el("dl", { class: "kv", style: "margin-top:6px" }, el("dt", {}, "Version id"), el("dd", { class: "mono" }, v.id),
+        el("dt", {}, "S3 version"), el("dd", { class: "mono" }, v.s3_version_id || "–"))));
+    fill($("#dr-body"),
+      el("div", {}, ...Object.entries(r.metrics).map(([k, v]) => el("span", { class: "chip" }, `${k} = ${Number(v).toFixed(4)}`))),
+      ref("Dataset version", r.dataset_version), ref("Checkpoint version", r.checkpoint_version),
+      el("dl", { class: "kv" }, el("dt", {}, "Logged by"), el("dd", {}, r.created_by || "–"), el("dt", {}, "Logged at"), el("dd", {}, fmtTime(r.created_at)),
+        el("dt", {}, "Run id"), el("dd", { class: "mono" }, r.id)),
+      el("p", { class: "note", style: "margin:0" }, "This score is tied to these exact S3 object versions, so it can always be reproduced."));
+    $("#drawer").classList.remove("hidden"); $("#scrim").classList.remove("hidden");
+  } catch (e) { toast(`Could not open the run: ${e.message}`, true); }
+}
+function closeDrawer() { $("#drawer").classList.add("hidden"); $("#scrim").classList.add("hidden"); }
+$("#dr-close").addEventListener("click", closeDrawer); $("#scrim").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+// ---------- Releases ----------
+async function loadReleases() {
+  try {
+    const rels = await api("GET", "/releases?limit=50");
+    fill($("#release-list"), rels.length ? rels.map((r, i) => el("div", { class: "release" + (i === 0 ? " current" : "") },
+      el("div", { class: "mark" }),
+      el("div", {},
+        el("div", { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap" }, el("h3", {}, r.run_name),
+          i === 0 ? badge("committed", "current release") : null, el("span", { class: "note" }, `${r.promoted_by} · ${fmtTime(r.promoted_at)}`)),
+        el("dl", { class: "kv", style: "margin-top:8px" },
+          el("dt", {}, "Metrics"), el("dd", {}, metricsText(r.metrics)),
+          el("dt", {}, "Dataset"), el("dd", {}, `${r.dataset_version.artifact} v${r.dataset_version.version}`),
+          el("dt", {}, "Checkpoint"), el("dd", {}, `${r.checkpoint_version.artifact} v${r.checkpoint_version.version}`, el("span", { class: "mono note" }, `  S3 ${short(r.checkpoint_version.s3_version_id, 18)}`)),
+          r.note ? el("dt", {}, "Note") : null, r.note ? el("dd", {}, r.note) : null)))) :
+      el("div", { class: "empty" }, "No releases yet"));
+  } catch (e) { toast(`Could not load releases: ${e.message}`, true); }
+}
+
+// ---------- System ----------
+function check(ok, title, detail) {
+  return el("div", { class: "check" }, el("span", { class: "badge " + (ok === null ? "b-pending" : ok ? "b-committed" : "b-failed") }, ok === null ? "info" : ok ? "pass" : "fail"),
+    el("div", { class: "what" }, el("b", {}, title), el("span", {}, detail)));
+}
+async function loadSystem() {
+  $("#sys-host").textContent = location.host;
+  fill($("#sys-checks"), el("p", { class: "note" }, "Running checks…"));
+  const h = await health();
+  const items = [check(h.ok, "API and database", h.ok ? "GET /health → 200, the API reached PostgreSQL" : `GET /health → ${h.code || "no answer"}`)];
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  items.push(check(location.protocol === "https:" ? true : local ? null : false, "HTTPS",
+    location.protocol === "https:" ? "served over TLS by Caddy with a Let's Encrypt certificate" : local ? "plain HTTP on a local run; HTTPS on EC2" : "not served over HTTPS"));
+  try {
+    const me = await api("GET", "/me");
+    items.push(check(true, "Bearer token", `this token acts as ${me.username} (${me.role}); tokens are stored only as SHA-256`));
+  } catch (e) { items.push(check(false, "Bearer token", e.message)); }
+  try {
+    const r = await fetch("/me", { headers: { Accept: "application/json" } });
+    items.push(check(r.status === 401, "Requests without a token", `GET /me without a token → ${r.status} (expected 401)`));
+  } catch (_) { /* ignore */ }
+  try {
+    const r = await fetch("/mcp", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" }, body: "{}" });
+    items.push(r.status === 401 ? check(true, "MCP endpoint (bonus)", "POST /mcp without a token → 401: protected")
+      : r.status === 404 ? check(null, "MCP endpoint (bonus)", "not enabled on this stack (compose.bonus.yaml not loaded)")
+      : check(false, "MCP endpoint (bonus)", `POST /mcp → ${r.status}`));
+  } catch (_) { items.push(check(null, "MCP endpoint (bonus)", "not reachable from here")); }
+  fill($("#sys-checks"), items);
+}
+$("#recheck").addEventListener("click", loadSystem);
+
+// ---------- Start ----------
+health(); setInterval(health, 20000);
+const saved = sessionStorage.getItem("tml_token");
+if (saved) signIn(saved).catch(() => signOut());
+</script>
+</body>
+</html>
