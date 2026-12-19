@@ -5,11 +5,12 @@ Start command (used by the Dockerfile and Compose):
 """
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from . import auth, config, db
 from .routers import artifacts, leaderboard, runs
@@ -41,6 +42,25 @@ async def validation_error(_: Request, exc: RequestValidationError) -> JSONRespo
     """
     errors = [{k: v for k, v in e.items() if k not in ("input", "ctx")} for e in exc.errors()]
     return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
+
+
+DASHBOARD = Path(__file__).parent / "static" / "index.html"
+# The page talks only to this API, plus S3 for the direct upload of Workflow 1 (presigned PUT). No external scripts.
+DASHBOARD_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "connect-src 'self' https://*.amazonaws.com http://localhost:* http://127.0.0.1:*; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-cache",
+}
+
+
+@app.get("/", include_in_schema=False)
+def dashboard() -> FileResponse:
+    """The web dashboard: both workflows over this API, signed in with the same bearer token."""
+    return FileResponse(DASHBOARD, media_type="text/html", headers=DASHBOARD_HEADERS)
 
 
 @app.get("/health", tags=["health"])

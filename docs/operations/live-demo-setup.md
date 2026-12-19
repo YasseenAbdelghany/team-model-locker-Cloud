@@ -77,7 +77,7 @@ variables live only in this shell.
 
 | Window | What |
 |---|---|
-| Browser tab 1 | `https://<domain>/docs` (the API, served over HTTPS) |
+| Browser tab 1 | `https://<domain>/` the dashboard, signed in as the member (the lead in a second window for the promotion), and `/docs` |
 | Browser tab 2 | the presentation |
 | Browser tab 3 | `docs/Team-Model-Locker-Final-Report.pdf`, the fallback for anything that cannot run live |
 | Browser tab 4 | the GitHub repository |
