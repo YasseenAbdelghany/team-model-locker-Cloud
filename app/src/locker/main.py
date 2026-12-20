@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 
 from . import auth, config, db
-from .routers import artifacts, leaderboard, runs
+from .routers import artifacts, leaderboard, runs, team
 
 logging.basicConfig(level=config.LOG_LEVEL, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -31,6 +31,7 @@ app.include_router(auth.router)
 app.include_router(runs.router)
 app.include_router(artifacts.router)
 app.include_router(leaderboard.router)
+app.include_router(team.router)
 
 
 @app.exception_handler(RequestValidationError)

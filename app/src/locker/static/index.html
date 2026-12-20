@@ -25,9 +25,9 @@ header.top { background: var(--navy); color: #fff; position: sticky; top: 0; z-i
 .brand .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; font-size: 15px; }
 nav.tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
 nav.tabs::-webkit-scrollbar { display: none; }
-@media (max-width: 1080px) { .top .inner { flex-wrap: wrap; height: auto; padding: 10px 24px 0; row-gap: 6px; }
+@media (max-width: 1180px) { .top .inner { flex-wrap: wrap; height: auto; padding: 10px 24px 0; row-gap: 6px; }
   .brand { flex: 1; } nav.tabs { order: 3; flex-basis: 100%; padding-bottom: 8px; } }
-nav.tabs button { background: none; border: 0; color: #C9D3E3; padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+nav.tabs button { background: none; border: 0; color: #C9D3E3; padding: 8px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
 nav.tabs button:hover { color: #fff; background: rgba(255,255,255,.07); }
 nav.tabs button.on { color: #fff; background: var(--navy-2); box-shadow: inset 0 -2px 0 var(--accent); }
 .status { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
@@ -147,6 +147,22 @@ input:focus, select:focus { outline: 2px solid #BFD2FB; border-color: var(--blue
 .chip { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #EEF1F6; font-size: 12px; margin: 2px 4px 2px 0; }
 .check { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .check:last-child { border-bottom: 0; }
+.perm { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.perm:last-child { border-bottom: 0; }
+.perm .ico { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+.perm .ico.yes { background: var(--green-soft); color: var(--green); } .perm .ico.no { background: #EEF1F6; color: var(--muted); }
+.perm.locked span.t { color: var(--muted); }
+.lead-tag { font-size: 10.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+.banner { border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; border: 1px solid; }
+.banner.lead { background: var(--accent-soft); border-color: #F3C9A6; color: #7A3606; }
+.banner.member { background: var(--blue-soft); border-color: #C7D6FA; color: #1E3A8A; }
+.decision { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.decision .big { font-size: 20px; font-weight: 700; color: var(--navy); }
+.modal { position: fixed; inset: 0; display: grid; place-items: center; z-index: 35; padding: 20px; }
+.modal .card { width: min(480px, 100%); }
+.feed { display: flex; flex-direction: column; }
+.feed .item { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 13px; align-items: center; }
+.feed .item:last-child { border-bottom: 0; }
 .check .what { flex: 1; } .check .what b { display: block; color: var(--navy); } .check .what span { color: var(--muted); font-size: 12.5px; }
 </style>
 </head>
@@ -159,6 +175,7 @@ input:focus, select:focus { outline: 2px solid #BFD2FB; border-color: var(--blue
       <button data-tab="artifacts">Artifacts</button>
       <button data-tab="runs">Runs &amp; leaderboard</button>
       <button data-tab="releases">Releases</button>
+      <button data-tab="team" class="lead-only hidden">Team</button>
       <button data-tab="system">System</button>
     </nav>
     <div class="status">
@@ -191,6 +208,11 @@ input:focus, select:focus { outline: 2px solid #BFD2FB; border-color: var(--blue
       <div class="card kpi"><div class="bd"><span class="label">Checkpoints</span><span class="value" id="k-checkpoints">–</span><span class="hint" id="k-checkpoints-h"></span></div></div>
       <div class="card kpi"><div class="bd"><span class="label">Runs</span><span class="value" id="k-runs">–</span><span class="hint">logged on committed versions</span></div></div>
       <div class="card kpi"><div class="bd"><span class="label">Releases</span><span class="value" id="k-releases">–</span><span class="hint">promoted by a lead</span></div></div>
+    </div>
+    <div class="banner" id="role-banner"></div>
+    <div class="grid g2" style="margin-bottom:16px">
+      <div class="card"><div class="hd"><h2>Your access</h2><span class="sub">enforced by the API, not only by this page</span></div><div class="bd" id="perms"></div></div>
+      <div class="card"><div class="hd"><h2>Release decision <span class="lead-tag">lead</span></h2></div><div class="bd" id="decision"></div></div>
     </div>
     <div class="grid g2">
       <div class="card"><div class="hd"><h2>Current release</h2><span class="sub">the model the team hands in</span></div><div class="bd" id="current-release"></div></div>
@@ -272,6 +294,15 @@ input:focus, select:focus { outline: 2px solid #BFD2FB; border-color: var(--blue
   </section>
 
   <!-- System -->
+  <section data-page="team" class="hidden">
+    <div class="page-head"><div><h1>Team <span class="lead-tag">lead only</span></h1><p>What each member contributed and the latest actions across the team. A member asking for this gets 403.</p></div></div>
+    <div class="grid g2">
+      <div class="card"><div class="hd"><h2>Members</h2><span class="sub">GET /team</span></div>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>User</th><th>Role</th><th>Uploads</th><th>Failed</th><th>Runs</th><th>Releases</th><th>Last active</th></tr></thead><tbody id="team-rows"></tbody></table></div></div>
+      <div class="card"><div class="hd"><h2>Recent activity</h2><span class="sub">GET /activity</span></div><div class="feed" id="activity"></div></div>
+    </div>
+  </section>
+
   <section data-page="system" class="hidden">
     <div class="page-head"><div><h1>System</h1><p>Live checks of this deployment and how it is built.</p></div><button class="btn ghost" id="recheck">Run checks again</button></div>
     <div class="grid g2">
@@ -296,6 +327,14 @@ input:focus, select:focus { outline: 2px solid #BFD2FB; border-color: var(--blue
 </main>
 
 <div class="scrim hidden" id="scrim"></div>
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="card"><div class="hd"><h2 id="m-title">Promote a release</h2><button class="x" id="m-close" aria-label="Close">×</button></div>
+    <div class="bd grid" style="gap:14px">
+      <dl class="kv" id="m-details"></dl>
+      <label class="f">Note for the release history<input id="m-note" maxlength="500"></label>
+      <div style="display:flex; gap:10px; justify-content:flex-end"><button class="btn ghost" id="m-cancel">Cancel</button><button class="btn accent" id="m-ok">Promote</button></div>
+    </div></div>
+</div>
 <aside class="drawer hidden" id="drawer" aria-label="Run details">
   <div class="hd"><h2 id="dr-title" style="margin:0;font-size:17px;color:var(--navy)">Run</h2><button class="x" id="dr-close" aria-label="Close">×</button></div>
   <div class="bd" id="dr-body"></div>
@@ -371,8 +410,9 @@ async function signIn(token) {
     throw e;
   }
   sessionStorage.setItem("tml_token", token);
-  fill($("#who"), "Signed in as ", el("b", {}, state.me.username), el("span", { class: "role " + state.me.role }, state.me.role));
+  fill($("#who"), el("b", {}, state.me.username), el("span", { class: "role " + state.me.role }, state.me.role));
   ["#who", "#signout", "#tabs", "#app"].forEach((s) => $(s).classList.remove("hidden"));
+  $$(".lead-only").forEach((n) => n.classList.toggle("hidden", state.me.role !== "lead"));
   $("#signin").classList.add("hidden");
   show("overview");
 }
@@ -392,7 +432,7 @@ $("#signout").addEventListener("click", signOut);
 function show(tab) {
   $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   $$("[data-page]").forEach((p) => p.classList.toggle("hidden", p.dataset.page !== tab));
-  ({ overview: loadOverview, artifacts: loadArtifacts, runs: loadRunsPage, releases: loadReleases, system: loadSystem })[tab]();
+  ({ overview: loadOverview, artifacts: loadArtifacts, runs: loadRunsPage, releases: loadReleases, team: loadTeam, system: loadSystem })[tab]();
 }
 $$("#tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
 
@@ -421,6 +461,8 @@ async function loadOverview() {
         el("dt", {}, "S3 version"), el("dd", { class: "mono" }, cur.checkpoint_version.s3_version_id || "–"),
         el("dt", {}, "Promoted"), el("dd", {}, `${cur.promoted_by} · ${fmtTime(cur.promoted_at)}`))) :
       el("p", { class: "empty" }, "No release yet. A lead promotes one from the leaderboard."));
+    renderAccess();
+    renderDecision(arts, rels);
     fill($("#recent-runs"), runs.length ? runs.slice(0, 6).map((r) => el("tr", { class: "click", onclick: () => openRun(r.id) },
       el("td", {}, el("b", {}, r.name)), el("td", {}, `${r.dataset_version.artifact} v${r.dataset_version.version}`),
       el("td", { class: "note" }, metricsText(r.metrics)))) : emptyRow(3, "No runs yet"));
@@ -552,20 +594,38 @@ async function loadLeaderboard() {
       el("td", {}, el("b", {}, r.run_name)), el("td", {}, el("b", {}, Number(r.value).toFixed(4))),
       el("td", {}, `${r.checkpoint_version.artifact} v${r.checkpoint_version.version}`),
       el("td", {}, r.created_by || "–"), el("td", { class: "note" }, fmtTime(r.created_at)),
-      el("td", {}, el("button", { class: "btn sm " + (lead ? "accent" : "ghost"), title: lead ? "Make this the team's release" : "Only a lead can promote",
-        onclick: () => promote(r) }, "Promote")))) : emptyRow(7, `No runs report ${metric} on this version`));
+      el("td", {}, el("button", { class: "btn sm " + (lead ? "accent" : "ghost"), title: lead ? "Make this the team's release" : "Lead only: the API answers 403 to a member",
+        onclick: () => promote({ ...r, metric, dataset_label: `${lb.dataset_version.artifact} v${lb.dataset_version.version}` }) }, lead ? "Promote" : "🔒 Lead only")))) : emptyRow(7, `No runs report ${metric} on this version`));
   } catch (e) { toast(`Leaderboard failed: ${e.message}`, true); }
 }
 ["#lb-metric", "#lb-order", "#lb-version"].forEach((s) => $(s).addEventListener("change", loadLeaderboard));
 $("#lb-dataset").addEventListener("change", loadDatasetVersions);
 async function promote(r) {
-  try {
-    const rel = await api("POST", "/releases", { run_id: r.run_id, note: `Promoted from the dashboard: best ${$("#lb-metric").value} on this version` });
-    toast(`${rel.run_name} is now the release, pinned to ${rel.checkpoint_version.artifact} v${rel.checkpoint_version.version}.`);
-  } catch (e) {
-    toast(e.status === 403 ? "403 Forbidden: only a team lead can promote a release." : `Promotion failed: ${e.message}`, true);
+  if (!state.me || state.me.role !== "lead") {
+    try { await api("POST", "/releases", { run_id: r.run_id }); }
+    catch (e) { toast(e.status === 403 ? "403 Forbidden from the API: only a team lead can promote a release." : `Promotion failed: ${e.message}`, true); }
+    return;
   }
+  state.pending = r;
+  fill($("#m-details"), el("dt", {}, "Run"), el("dd", {}, el("b", {}, r.run_name)),
+    el("dt", {}, "Score"), el("dd", {}, `${r.metric} ${Number(r.value).toFixed(4)}`),
+    el("dt", {}, "Dataset"), el("dd", {}, r.dataset_label || "–"),
+    el("dt", {}, "Checkpoint"), el("dd", {}, `${r.checkpoint_version.artifact} v${r.checkpoint_version.version}`));
+  $("#m-note").value = `Best ${r.metric} on ${r.dataset_label || "this dataset version"}`;
+  $("#modal").classList.remove("hidden"); $("#scrim").classList.remove("hidden"); $("#m-note").focus();
 }
+function closeModal() { $("#modal").classList.add("hidden"); if ($("#drawer").classList.contains("hidden")) $("#scrim").classList.add("hidden"); }
+$("#m-close").addEventListener("click", closeModal); $("#m-cancel").addEventListener("click", closeModal);
+$("#m-ok").addEventListener("click", async () => {
+  const r = state.pending; if (!r) return;
+  try {
+    const rel = await api("POST", "/releases", { run_id: r.run_id, note: $("#m-note").value.trim() || null });
+    closeModal();
+    toast(`${rel.run_name} is now the release, pinned to ${rel.checkpoint_version.artifact} v${rel.checkpoint_version.version}.`);
+    const on = $$("#tabs button").find((b) => b.classList.contains("on")); if (on) show(on.dataset.tab);
+  } catch (e) { toast(`Promotion failed: ${e.message}`, true); }
+});
+
 $("#run-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const metrics = { f1: Number($("#run-f1").value) };
@@ -595,9 +655,65 @@ async function openRun(id) {
     $("#drawer").classList.remove("hidden"); $("#scrim").classList.remove("hidden");
   } catch (e) { toast(`Could not open the run: ${e.message}`, true); }
 }
-function closeDrawer() { $("#drawer").classList.add("hidden"); $("#scrim").classList.add("hidden"); }
-$("#dr-close").addEventListener("click", closeDrawer); $("#scrim").addEventListener("click", closeDrawer);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+function closeDrawer() { $("#drawer").classList.add("hidden"); if ($("#modal").classList.contains("hidden")) $("#scrim").classList.add("hidden"); }
+$("#dr-close").addEventListener("click", closeDrawer); $("#scrim").addEventListener("click", () => { closeDrawer(); closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDrawer(); closeModal(); } });
+
+// ---------- Role views ----------
+const PERMS = [
+  ["View artifacts, runs and releases", false], ["Upload new versions (Workflow 1)", false],
+  ["Download an exact version, restore an old one", false], ["Log runs (Workflow 2)", false],
+  ["Promote the team's release", true], ["See team contributions and activity", true],
+];
+function renderAccess() {
+  const lead = state.me.role === "lead";
+  const b = $("#role-banner"); b.className = "banner " + (lead ? "lead" : "member");
+  fill(b, el("b", {}, lead ? "Lead access." : "Member access."),
+    lead ? "Everything a member can do, plus promoting the release and overseeing the team."
+         : "You can upload, log runs and read everything. Promoting a release and team oversight need a lead.");
+  fill($("#perms"), PERMS.map(([t, leadOnly]) => {
+    const ok = lead || !leadOnly;
+    return el("div", { class: "perm" + (ok ? "" : " locked") }, el("span", { class: "ico " + (ok ? "yes" : "no") }, ok ? "✓" : "🔒"),
+      el("span", { class: "t" }, t), leadOnly ? el("span", { class: "lead-tag" }, "lead") : null);
+  }));
+}
+async function renderDecision(arts, rels) {
+  const box = $("#decision");
+  if (state.me.role !== "lead") {
+    fill(box, el("p", { class: "note", style: "margin:0" }, "Only a lead sees this decision: the best run on the newest dataset version compared with the current release, ready to promote. A member's promotion is refused by the API with 403."));
+    return;
+  }
+  try {
+    const ds = arts.find((a) => a.kind === "dataset" && a.name === "sentiment-reviews" && a.latest_committed_version)
+      || arts.find((a) => a.kind === "dataset" && a.latest_committed_version);
+    if (!ds) { fill(box, el("p", { class: "note" }, "No committed dataset yet.")); return; }
+    const newest = (await committedVersions(ds))[0];
+    const lb = await api("GET", `/leaderboard?dataset_version_id=${newest.id}&metric=f1&order=desc&limit=1`);
+    const top = lb.runs[0], cur = rels[0], label = `${ds.name} v${newest.version}`;
+    if (!top) { fill(box, el("p", { class: "note" }, `No runs on ${label} yet.`)); return; }
+    if (cur && cur.run_id === top.run_id) {
+      fill(box, el("div", { class: "decision" }, badge("committed", "up to date"),
+        el("span", {}, "The current release is already the best F1 run on ", el("b", {}, label), ": ", el("b", {}, top.run_name), ` (${Number(top.value).toFixed(4)}).`)));
+    } else {
+      fill(box, el("div", { class: "decision" }, badge("pending", "candidate"),
+        el("span", { class: "big" }, `${top.run_name} · f1 ${Number(top.value).toFixed(4)}`),
+        el("span", { class: "note" }, `Best run on ${label}. Current release: ${cur ? cur.run_name : "none"}.`),
+        el("button", { class: "btn accent", onclick: () => promote({ ...top, metric: "f1", dataset_label: label }) }, "Review and promote")));
+    }
+  } catch (e) { fill(box, el("p", { class: "note" }, `Could not compare: ${e.message}`)); }
+}
+async function loadTeam() {
+  try {
+    const [team, feed] = await Promise.all([api("GET", "/team"), api("GET", "/activity?limit=15")]);
+    fill($("#team-rows"), team.map((u) => el("tr", {}, el("td", {}, el("b", {}, u.username)),
+      el("td", {}, el("span", { class: "role " + u.role, style: u.role === "member" ? "background:#E6ECF6;color:#1F2E52" : "" }, u.role)),
+      el("td", {}, u.versions_uploaded), el("td", {}, u.failed_uploads), el("td", {}, u.runs_logged), el("td", {}, u.releases_promoted),
+      el("td", { class: "note" }, fmtTime(u.last_activity)))));
+    const cls = { uploaded: "committed", "upload failed": "failed", "logged run": "dataset", "promoted release": "checkpoint" };
+    fill($("#activity"), feed.length ? feed.map((a) => el("div", { class: "item" }, el("span", { class: "note" }, fmtTime(a.at)),
+      el("span", {}, el("b", {}, a.actor), " ", badge(cls[a.action], a.action), " ", a.subject))) : el("div", { class: "empty" }, "No activity yet"));
+  } catch (e) { toast(e.status === 403 ? "403 Forbidden: team oversight is lead only." : `Could not load the team: ${e.message}`, true); }
+}
 
 // ---------- Releases ----------
 async function loadReleases() {
