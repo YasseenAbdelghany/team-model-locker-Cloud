@@ -122,6 +122,9 @@ All endpoints except `/health` require `Authorization: Bearer <token>` (APP-00).
 | GET | `/leaderboard?dataset_version_id=&metric=f1&limit=10` | Rank runs on one dataset version by one metric | member | Mostafa | C |
 | POST | `/releases` | Promote a run's exact checkpoint version to release | **lead** | Mostafa | C |
 | GET | `/releases` | Release history, newest first | member | Mostafa | C |
+| GET | `/team` | Every user with uploads, failed uploads, runs, releases and last activity | **lead** | Yasseen | C |
+| GET | `/activity?limit=20` | Latest uploads, failed uploads, runs and promotions across the team | **lead** | Yasseen | C |
+| GET | `/` | Web dashboard (HTML, not in the OpenAPI schema); signs in with the same bearer token | public page | Yasseen | C |
 
 Storage calls (presign, head, copy) live in `services/storage.py` (Muhammed, APP-01a); the routers above call it.
 
@@ -188,7 +191,7 @@ Error body: `{"detail": "human-readable message"}`.
 - Header `Authorization: Bearer <token>` on every endpoint except `/health`; missing or unknown token → `401` with `WWW-Authenticate: Bearer`.
 - A token maps to one row in `users` (`member` or `lead`); only `SHA-256(token)` is stored, never the token.
 - At start-up the API upserts `lead-demo` from `SEED_LEAD_TOKEN` and `member-demo` from `SEED_MEMBER_TOKEN`. Changing a value in `.env` and restarting the API rotates that token.
-- `POST /releases` additionally requires the `lead` role (`403` for a member).
+- `POST /releases`, `GET /team` and `GET /activity` additionally require the `lead` role (`403` for a member). Members upload, log runs and read every artifact, run and release; the lead also decides the release and oversees the team.
 
 ## Upload protocol (Workflow 1)
 
@@ -234,3 +237,4 @@ Every setting comes from environment variables. `.env.example` (Arsany, B-04) li
 | 1.0 | 2026-12-17 | Frozen for B-01: run responses include each version's `s3_version_id` (traceability); metric name and value rules; `sha256` format check; `created_by` on runs is nullable until APP-00 lands | Ahmed |
 | 1.1 | 2026-12-17 | APP-02a: `/runs` requires a bearer token and sets `created_by`; `GET /runs` paging; metric rules enforced with 422; 422 bodies no longer echo the rejected input; indexes in `db/init/003_runs_indexes.sql`; trace query in `db/queries/trace.sql` | Ahmed |
 | 1.2 | 2026-12-17 | Authentication section, upload protocol; implemented APP-00, APP-01a/b, APP-02b | Yasseen |
+| 1.3 | 2026-12-20 | Web dashboard at `/`; lead-only `GET /team` and `GET /activity` | Yasseen |

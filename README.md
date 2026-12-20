@@ -11,7 +11,7 @@
 
 **Team Model Locker** is the CSE363 Cloud Computing team project of six students at the Faculty of Computer Science & Engineering, Alamein International University. It is a small cloud service that keeps every version of a student ML team's datasets and checkpoints, records which data produced which model and score, and shares one exact file through a short-lived private link. It runs as a Docker Compose stack on Amazon EC2 inside a custom VPC, with PostgreSQL on a persistent EBS volume and artifacts in a private, versioned S3 bucket.
 
-**Web dashboard:** `https://<domain>/` (sign in with a member or lead token): overview, artifacts with upload, history, exact-version download and restore, runs and the leaderboard with promotion, releases, and live system checks. The API documentation stays at `/docs`.
+**Web dashboard:** `https://<domain>/` (sign in with a member or lead token): overview, artifacts with upload, history, exact-version download and restore, runs and the leaderboard, releases, and live system checks. A member sees their access with the lead-only actions locked; the lead also gets the release decision with a confirmed promotion and a Team page (`GET /team`, `GET /activity`, 403 for a member). The API documentation stays at `/docs`.
 
 **Final report for submission:** [docs/Team-Model-Locker-Final-Report-v2.pdf](docs/Team-Model-Locker-Final-Report-v2.pdf): Part I the technical report (main body within the brief's 5–10 pages, the bonus as Appendix G), Part II the evidence pack with every screenshot and what it proves. The full version with the bonus as report section 6 is kept unchanged as [docs/Team-Model-Locker-Final-Report.pdf](docs/Team-Model-Locker-Final-Report.pdf).
 
